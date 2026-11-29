@@ -455,6 +455,22 @@
     .report-row { padding-left: 16px; }
     .client-header { gap: 10px; }
   }
+
+  /* Two flows: the customer assessment and the on-the-spot 身体自检 (selfcheck.html). */
+  .mode-tabs { max-width: 900px; margin: 22px auto 0; padding: 0 16px; display: flex; gap: 8px; }
+  .mode-tabs button { border: 1.5px solid #E4E9E5; background: #fff; color: #55605A; font: inherit; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  .mode-tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .sc-wrap { max-width: 900px; margin: 18px auto 40px; padding: 0 16px; }
+  .sc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sc-top .grow { flex: 1; color: #6E7B74; font-size: 14px; }
+  .sc-new { background: var(--navy); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 16px; border-radius: 999px; }
+  .sc-row { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.07); padding: 14px 16px; margin-bottom: 10px; text-decoration: none; color: inherit; }
+  .sc-row b { display: block; color: #2A332D; }
+  .sc-row .meta { color: #6E7B74; font-size: 13px; }
+  .sc-row .grow { flex: 1; min-width: 0; }
+  .sc-tag { font-size: 12px; border-radius: 999px; padding: 2px 9px; background: #F0F3F0; color: #55605A; white-space: nowrap; }
+  .sc-tag.sent { background: #EDF2EE; color: var(--navy); }
+  .sc-tag.error { background: #fef2f2; color: #b91c1c; }
 </style>
 </head>
 <body>
@@ -486,7 +502,14 @@
     <div class="dash-stats" id="dash-stats"></div>
   </div>
 
-  <div class="controls-bar">
+  <div class="mode-tabs"><button id="tabA" class="on" onclick="setMode('a')">Assessments</button><button id="tabB" onclick="setMode('b')">身体自检</button></div>
+
+  <div class="sc-wrap" id="sc-view" hidden>
+    <div class="sc-top"><span class="grow" id="sc-sub">Loading...</span><a class="sc-new" href="selfcheck.html">＋ New self-check</a></div>
+    <div id="sc-list"></div>
+  </div>
+
+  <div class="controls-bar" id="a-controls">
     <div class="search-wrap">
       <span class="search-icon">⌕</span>
       <input class="search-input" type="text" id="search-input" placeholder="Search by name or signal..." oninput="renderClients()">
@@ -529,7 +552,39 @@ function showDashboard() {
   document.getElementById("login-screen").style.display = "none";
   document.getElementById("dashboard").style.display = "block";
   loadData();
+  if (location.hash === '#selfcheck') setMode('b');
 }
+
+// ── 身体自检 tab: the records written by selfcheck.html (api/selfcheck, list action) ──
+let scLoaded = false;
+function setMode(m) {
+  const b = m === 'b';
+  document.getElementById('tabA').classList.toggle('on', !b);
+  document.getElementById('tabB').classList.toggle('on', b);
+  document.getElementById('sc-view').hidden = !b;
+  document.getElementById('a-controls').style.display = b ? 'none' : '';
+  document.getElementById('client-list').style.display = b ? 'none' : '';
+  history.replaceState(null, '', b ? '#selfcheck' : '#');
+  if (b && !scLoaded) loadSelfchecks();
+}
+const scEsc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function loadSelfchecks() {
+  const sub = document.getElementById('sc-sub'), list = document.getElementById('sc-list');
+  try {
+    const r = await fetch(API_BASE + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()), body: JSON.stringify({ action: 'list' }) });
+    if (r.status === 401) { logout(); return; }
+    const items = ((await r.json()).items || []).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    scLoaded = true;
+    const unsent = items.filter(i => i.status !== 'sent').length;
+    sub.textContent = items.length + ' self-checks' + (unsent ? ' · ' + unsent + ' not sent yet' : '');
+    const label = { sent: 'Sent', drafted: 'Ready', edited: 'Edited', drafting: 'Writing', error: 'Failed' };
+    list.innerHTML = items.map(i => `<a class="sc-row" href="selfcheck.html#r=${i.id}"><div class="grow"><b>${scEsc(i.name)}</b>
+      <span class="meta">${new Date(i.created).toLocaleString()}${i.ibo ? ' · ' + scEsc(i.ibo) : ''} · ${i.count} symptoms</span></div>
+      <span class="sc-tag ${i.status === 'sent' ? 'sent' : i.status === 'error' ? 'error' : ''}">${label[i.status] || scEsc(i.status)}</span></a>`).join('')
+      || '<p class="meta">No self-checks yet.</p>';
+  } catch (e) { sub.textContent = 'Could not load self-checks. Check the connection and reload.'; }
+}
+
 
 // ── DATA ──
 async function loadData() {

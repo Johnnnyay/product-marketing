@@ -41,6 +41,7 @@ const T = { title: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow
   foot: ['这份反馈是生活方式上的建议，不是医疗诊断。身体有任何不适，请先看医生。', 'These are lifestyle suggestions, not a medical diagnosis. If anything feels wrong, please see a doctor first.'],
   missing: ['找不到这份反馈，链接可能不完整。', 'This report could not be found. The link may be incomplete.'] };
 const t = k => T[k][lang === 'zh' ? 0 : 1];
+const C = () => lang === 'zh' ? '：' : ': ';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function draw() {
   document.documentElement.lang = lang; document.title = t('title');
@@ -52,12 +53,12 @@ function draw() {
   app.innerHTML = `<div class="card"><h2>${esc(D.name)}</h2><p class="meta">${D.date ? new Date(D.date).toLocaleDateString() : ''} · ${t('count')} ${D.count}</p>
     ${r.doctor ? `<div class="note red">${esc(r.doctor)}</div>` : ''}${r.medNote ? `<div class="note amber">${esc(r.medNote)}</div>` : ''}
     <p>${esc(r.opening)}</p>
-    ${(r.causes || []).length ? `<h3>${t('causes')}</h3>` + r.causes.map(c => `<p><b>${esc(c.symptom)}</b>：${esc(c.text)}</p>`).join('') : ''}
-    <h3>${t('s1')}</h3><ul>${(r.stories || []).map(s => `<li><b>《${esc(s.title)}》</b> <span class="meta">${t('page').replace('{p}', s.page)}</span><br>${esc(s.why)}</li>`).join('')}</ul>
-    <h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map(x => `<li><b>${esc(x.area)}</b>：${esc(x.now)}<br>${t('step')}：${esc(x.step)}<br>${t('next')}：${esc(x.next)}</li>`).join('')}</ul>
+    ${(r.causes || []).length ? `<h3>${t('causes')}</h3>` + r.causes.map(c => `<p><b>${esc(c.symptom)}</b>${C()}${esc(c.text)}</p>`).join('') : ''}
+    <h3>${t('s1')}</h3><ul>${(r.stories || []).map(s => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) + ' (《' + esc(s.title) + '》)' : '《' + esc(s.title) + '》'}</b> <span class="meta">${t('page').replace('{p}', s.page)}</span><br>${esc(s.why)}</li>`).join('')}</ul>
+    <h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map(x => `<li><b>${esc(x.area)}</b>${C()}${esc(x.now)}<br>${t('step')}${C()}${esc(x.step)}<br>${t('next')}${C()}${esc(x.next)}</li>`).join('')}</ul>
     <h3>${t('s3')}</h3><p>${esc(r.environment)}</p>
-    <h3>${t('s4')}</h3><ul>${(r.community || []).map(x => `<li><b>${esc(x.name)}</b>：${esc(x.why)}</li>`).join('')}</ul>
-    <h3>${t('s5')}</h3><ul>${(r.nonmedical || []).map(x => `<li><b>${esc(x.title)}</b>：${esc(x.how)}</li>`).join('')}</ul>
+    <h3>${t('s4')}</h3><ul>${(r.community || []).map(x => `<li><b>${esc(x.name)}</b>${C()}${esc(x.why)}</li>`).join('')}</ul>
+    <h3>${t('s5')}</h3><ul>${(r.nonmedical || []).map(x => `<li><b>${esc(x.title)}</b>${C()}${esc(x.how)}</li>`).join('')}</ul>
     <p>${esc(r.closing)}</p></div><p class="foot">${t('foot')}</p>`;
 }
 (async () => {
