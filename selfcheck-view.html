@@ -22,6 +22,8 @@ h3{font-size:16px;color:var(--navy);margin:20px 0 6px;padding-top:14px;border-to
 ul{padding-left:20px;margin:6px 0}li{margin:8px 0}
 .note{border-radius:12px;padding:10px 12px;font-size:15px;margin:12px 0}
 .note.red{background:var(--red-l);color:var(--red)}.note.amber{background:var(--amber-l);color:var(--amber)}
+details.book{background:var(--off);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:15px}
+details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
 .foot{color:var(--g500);font-size:13px;text-align:center;margin:20px 0 40px}
 </style>
 </head>
@@ -32,17 +34,23 @@ ul{padding-left:20px;margin:6px 0}li{margin:8px 0}
 /* Customer view of a sent 跟踪反馈表. Reads only the customer fields from the API (no IBO note, no products). */
 const API = 'https://health-intake-api.vercel.app';
 const qs = new URLSearchParams(location.search);
-let lang = qs.get('lang') === 'en' ? 'en' : 'zh', D = null, err = '';
+let lang = qs.get('lang') === 'en' ? 'en' : 'zh', D = null, err = '', STORIES = null;
 const T = { title: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow-up Report'], count: ['症状合计', 'Symptoms in total'],
   top: ['最希望改善', 'Most want to improve'], causes: ['可能的原因', 'What may be behind it'],
   s1: ['一、健康观念故事', '1. Health stories'], s2: ['二、生活习惯的梳理', '2. Your daily habits'], s3: ['三、生活和工作环境', '3. Life and work environment'],
   s4: ['四、推荐进入社群学习', '4. A group to keep you on track'], s5: ['五、非医疗的方法', '5. Non-medical methods'],
   page: ['《健康观念故事全集》第 {p} 页', 'Health Story Collection, page {p}'], step: ['这周先做', 'This week'], next: ['做到之后', 'Then'],
   foot: ['这份反馈是生活方式上的建议，不是医疗诊断。身体有任何不适，请先看医生。', 'These are lifestyle suggestions, not a medical diagnosis. If anything feels wrong, please see a doctor first.'],
-  missing: ['找不到这份反馈，链接可能不完整。', 'This report could not be found. The link may be incomplete.'] };
+  missing: ['找不到这份反馈，链接可能不完整。', 'This report could not be found. The link may be incomplete.'],
+  full: ['看故事全文', 'Read the full story (in Chinese)'] };
 const t = k => T[k][lang === 'zh' ? 0 : 1];
 const C = () => lang === 'zh' ? '：' : ': ';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Full story, collapsed. Stories whose original wording makes medical claims are never shown here. */
+function story(title) {
+  const x = STORIES && STORIES[title]; if (!x || x.caution.length) return '';
+  return `<details class="book"><summary>${t('full')}</summary>${x.text.map(p => `<p>${esc(p)}</p>`).join('')}</details>`;
+}
 function draw() {
   document.documentElement.lang = lang; document.title = t('title');
   document.getElementById('hd').textContent = t('title'); document.getElementById('lb').textContent = lang === 'zh' ? 'EN' : '中';
@@ -54,7 +62,7 @@ function draw() {
     ${r.doctor ? `<div class="note red">${esc(r.doctor)}</div>` : ''}${r.medNote ? `<div class="note amber">${esc(r.medNote)}</div>` : ''}
     <p>${esc(r.opening)}</p>
     ${(r.causes || []).length ? `<h3>${t('causes')}</h3>` + r.causes.map(c => `<p><b>${esc(c.symptom)}</b>${C()}${esc(c.text)}</p>`).join('') : ''}
-    <h3>${t('s1')}</h3><ul>${(r.stories || []).map(s => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) + ' (《' + esc(s.title) + '》)' : '《' + esc(s.title) + '》'}</b> <span class="meta">${t('page').replace('{p}', s.page)}</span><br>${esc(s.why)}</li>`).join('')}</ul>
+    <h3>${t('s1')}</h3><ul>${(r.stories || []).map(s => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) + ' (《' + esc(s.title) + '》)' : '《' + esc(s.title) + '》'}</b> <span class="meta">${t('page').replace('{p}', s.page)}</span><br>${esc(s.why)}${story(s.title)}</li>`).join('')}</ul>
     <h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map(x => `<li><b>${esc(x.area)}</b>${C()}${esc(x.now)}<br>${t('step')}${C()}${esc(x.step)}<br>${t('next')}${C()}${esc(x.next)}</li>`).join('')}</ul>
     <h3>${t('s3')}</h3><p>${esc(r.environment)}</p>
     <h3>${t('s4')}</h3><ul>${(r.community || []).map(x => `<li><b>${esc(x.name)}</b>${C()}${esc(x.why)}</li>`).join('')}</ul>
@@ -63,6 +71,7 @@ function draw() {
 }
 (async () => {
   draw();
+  fetch('data/selfcheck/stories.json').then(r => r.json()).then(b => { STORIES = b; draw(); }).catch(() => {});
   const v = qs.get('v') || '';
   try { const r = await fetch(API + '/api/selfcheck?view=' + encodeURIComponent(v)); if (!r.ok) throw 0; D = await r.json(); }
   catch (e) { err = 'x'; }

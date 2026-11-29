@@ -133,10 +133,10 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
    The IBO goes through the 326-item form and the 116 habits with the customer, then the
    跟踪反馈表 is drafted at once (api/selfcheck) so the IBO can give advice on the spot.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-11-29.2';
+const VERSION = '2026-11-29.3';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
-let F = null, BOOK = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
+let F = null, BOOK = null, STORIES = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
 
 /* ---------- storage (every access guarded: private mode can throw) ---------- */
 const LS = {
@@ -206,7 +206,8 @@ const T = {
   toLife: ['下一步：生活习惯', 'Next: habits'], toDetails: ['下一步：病史', 'Next: history'], symN: ['项症状', 'symptoms'], habN: ['项习惯', 'habits'],
   segA: ['顾客问卷', 'Customer form'], segB: ['身体自检 · IBO', 'Self-check · IBO'], homeH: ['身体自检', 'Body self-check'],
   homeLede: ['IBO 陪顾客当场填，填完马上出「身体语言自检跟踪反馈表」。', 'Fill it in with the customer, and the follow-up report is ready on the spot.'],
-  signout: ['退出登录？', 'Sign out?'], flagShort: ['项建议就医', 'see a doctor']
+  signout: ['退出登录？', 'Sign out?'], storyFull: ['看故事全文', 'Read the full story (Chinese)'],
+  storyWarn: ['原文里有「{w}」这类说法，讲给顾客听时不要照念：不能说停药、不用吃药、能治好或医生治不好。顾客链接里不会显示这篇原文。', 'The original says things like "{w}". Never repeat that to a customer: no stopping medicine, no cure claims. The customer link does not show this text.'], flagShort: ['项建议就医', 'see a doctor']
 };
 const t = (k) => (T[k] ? T[k][lang === 'zh' ? 0 : 1] : k);
 const C = () => lang === 'zh' ? '：' : ': ';
@@ -441,6 +442,7 @@ async function loadRecord(id) {
     if (r.status === 401) { AdminSession.logout(); return render(); }
     cur = await r.json(); if (!r.ok) throw new Error(cur.error);
     if (!BOOK) fetch('data/selfcheck/book.json?v=' + VERSION).then(r => r.json()).then(b => { BOOK = b; if (view === 'report') render(); }).catch(() => {});
+    if (!STORIES) fetch('data/selfcheck/stories.json?v=' + VERSION).then(r => r.json()).then(b => { STORIES = b; if (view === 'report' && !editing) render(); }).catch(() => {});
   } catch (e) { cur = { error: e.message }; }
   if (view === 'report') render();
 }
@@ -469,7 +471,7 @@ function renderReport(app) {
     html += `<h3>${t('causes')}</h3>` + r.causes.map((c, i) => `<p><b>${esc(c.symptom)}</b>${C()}${edField(`causes.${i}.text`, c.text)}</p>
       ${BOOK && BOOK[c.n] ? `<details class="book"><summary>${t('bookText')} · ${esc(F.symptoms[c.n] ? F.symptoms[c.n].zh : '')}（${t('page').replace('{p}', F.symptoms[c.n] ? F.symptoms[c.n].page : '')}）</summary>${BOOK[c.n].map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}`).join('');
   }
-  html += `<h3>${t('s1')}</h3><ul>${(r.stories || []).map((s, i) => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) + ' (《' + esc(s.title) + '》)' : '《' + esc(s.title) + '》'}</b> ${t('page').replace('{p}', s.page)}<br>${edField(`stories.${i}.why`, s.why)}</li>`).join('')}</ul>`;
+  html += `<h3>${t('s1')}</h3><ul>${(r.stories || []).map((s, i) => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) + ' (《' + esc(s.title) + '》)' : '《' + esc(s.title) + '》'}</b> ${t('page').replace('{p}', s.page)}<br>${edField(`stories.${i}.why`, s.why)}${storyText(s.title)}</li>`).join('')}</ul>`;
   html += `<h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map((x, i) => `<li><b>${esc(x.area)}</b>${C()}${t('now')} ${edField(`lifestyle.${i}.now`, x.now)}<br>
     ${t('step')}${C()}${edField(`lifestyle.${i}.step`, x.step)}<br>${t('nextStep')}${C()}${edField(`lifestyle.${i}.next`, x.next)}</li>`).join('')}</ul>`;
   html += `<h3>${t('s3')}</h3><p>${edField('environment', r.environment)}</p>`;
@@ -490,6 +492,13 @@ function renderReport(app) {
     ? `<button class="btn ghost" onclick="editing=false;render()">${t('cancel')}</button><span class="grow"></span><button class="btn" onclick="saveEdits()">${t('save')}</button>`
     : `<button class="btn ghost" onclick="editing=true;render()">${t('edit')}</button><button class="btn ghost" onclick="copy(plainText())">${t('copy')}</button><span class="grow"></span><button class="btn" onclick="sendIt()">${cur.view ? t('sent') + ' ✓' : t('send')}</button>`) + '</div>';
   document.body.appendChild(bar);
+}
+/* The full story from 《健康观念故事全集》, collapsed. The IBO tells it in their own words; a few stories
+   carry claims we never repeat to customers, so those get a warning here and are hidden on the customer link. */
+function storyText(title) {
+  const x = STORIES && STORIES[title]; if (!x) return '';
+  const warn = x.caution.length ? `<p class="note red" style="margin:6px 0">${t('storyWarn').replace('{w}', x.caution.join('、'))}</p>` : '';
+  return `<details class="book"><summary>${t('storyFull')}${lang === 'zh' ? '（' + t('page').replace('{p}', x.page) + '）' : ' (' + t('page').replace('{p}', x.page) + ')'}</summary>${warn}${x.text.map(p => `<p>${esc(p)}</p>`).join('')}</details>`;
 }
 function setPath(obj, path, val) { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach(k => { o = o[isNaN(k) ? k : +k]; }); o[ks[ks.length - 1]] = val; }
 async function post(body) {
