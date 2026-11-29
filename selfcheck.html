@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>身体自检 · Body Self-Check</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--white:#fff;--off:#F7F9F7;--g100:#F0F3F0;--g200:#E4E9E5;--g400:#9ca3af;--g500:#6E7B74;--g600:#55605A;--g800:#2A332D;
+--navy:#3D5A4C;--green:#5C8A6E;--green-l:#EDF2EE;--amber:#b45309;--amber-l:#fffbeb;--red:#b91c1c;--red-l:#fef2f2;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--off);color:var(--g800);font:16px/1.55 Inter,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;padding:10px 16px calc(10px);display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;font-weight:600}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:16px 16px 120px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 1px 4px rgba(0,0,0,.07);padding:16px;margin:0 0 14px}
+h2{font-size:20px;margin:4px 0 4px}
+h3{font-size:16px;margin:16px 0 6px;color:var(--navy)}
+.sub{color:var(--g500);font-size:14px;margin:0 0 12px}
+label.f{display:block;font-size:13px;color:var(--g600);margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--g200);border-radius:10px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--g200);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;color:var(--g800);cursor:pointer;line-height:1.25;text-align:left}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip .no{opacity:.55;font-size:12px;margin-right:4px}
+.chip.flag.on{background:var(--red);border-color:var(--red)}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:600;background:var(--navy);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--g100);color:var(--g800)}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.45}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--g200);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:9}
+.bar .grow{flex:1;font-size:13px;color:var(--g500)}
+.progress{height:4px;background:var(--g200);border-radius:4px;overflow:hidden;margin:0 0 14px}
+.progress i{display:block;height:100%;background:var(--green)}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.note.red{background:var(--red-l);color:var(--red)}
+.note.amber{background:var(--amber-l);color:var(--amber)}
+.note.green{background:var(--green-l);color:var(--navy)}
+.list-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--g100)}
+.list-item:last-child{border-bottom:0}
+.list-item .grow{flex:1;min-width:0}
+.list-item b{display:block}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--g100);color:var(--g600);white-space:nowrap}
+.tag.amber{background:var(--amber-l);color:var(--amber)}
+.tag.green{background:var(--green-l);color:var(--navy)}
+.tag.red{background:var(--red-l);color:var(--red)}
+.rep h3{border-top:1px solid var(--g100);padding-top:14px}
+.rep .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.rep .kv span:nth-child(odd){color:var(--g500)}
+.rep ul{padding-left:20px;margin:6px 0}
+.rep li{margin:6px 0}
+.ed{border-radius:8px;outline:none}
+.editing .ed{background:#fffef5;box-shadow:0 0 0 1px #e8dfa5;padding:2px 4px}
+.ibo{background:#f4f1fa;border-radius:12px;padding:12px 14px;margin-top:16px}
+.ibo h3{color:#5b3f8c;border:0;padding:0;margin:0 0 6px}
+details.book{background:var(--off);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
+.spin{width:36px;height:36px;border:4px solid var(--g200);border-top-color:var(--navy);border-radius:50%;animation:s 1s linear infinite;margin:24px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.ver{color:var(--g400);font-size:12px;text-align:center;margin:24px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--g800);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:380px){.row3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1 id="hd">身体自检</h1><button id="langBtn" onclick="toggleLang()">EN</button><button id="homeBtn" onclick="go('list')">☰</button></header>
+<main id="app"><div class="spin"></div></main>
+<div class="toast" id="toast"></div>
+<script src="admin-session.js"></script>
+<script>
+/* 身体自检 · on-the-spot self-check (the second health flow; the original assessment is assess.html).
+   The IBO goes through the 326-item form and the 116 habits with the customer, then the
+   跟踪反馈表 is drafted at once (api/selfcheck) so the IBO can give advice on the spot.
+   Drafts live on this device until they reach the server; a failed submit waits in a queue. */
+const VERSION = '2026-11-29.1';
+const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
+const SITE = 'https://healthcare.unityhyventures.com';
+let F = null, BOOK = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
+
+/* ---------- storage (every access guarded: private mode can throw) ---------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const drafts = () => LS.get('sc_drafts', {});            // clientId -> form in progress or waiting to send
+const saveDraft = (d) => { const all = drafts(); all[d.clientId] = d; LS.set('sc_drafts', all); };
+const dropDraft = (id) => { const all = drafts(); delete all[id]; LS.set('sc_drafts', all); };
+const mine = () => LS.get('sc_mine', []);                 // server ids created on this device
+const addMine = (id) => { const m = mine(); if (!m.includes(id)) { m.unshift(id); LS.set('sc_mine', m); } };
+
+/* ---------- language ---------- */
+const T = {
+  title: ['身体自检', 'Body Self-Check'],
+  new: ['新建自检', 'New self-check'], drafts: ['未完成 / 未同步', 'In progress / not synced'], done: ['已提交', 'Submitted'],
+  all: ['显示全部', 'Show all'], onlyMine: ['只看这台设备', 'This device only'], empty: ['还没有记录', 'Nothing yet'],
+  basic: ['基本信息', 'Basic information'], basicSub: ['姓名和电话请对方自己输入，同音字不容易写错。', 'Let the customer type their own name and phone.'],
+  name: ['姓名', 'Name'], phone: ['电话', 'Phone'], gender: ['性别', 'Gender'], female: ['女', 'Female'], male: ['男', 'Male'],
+  age: ['年龄', 'Age'], height: ['身高 cm', 'Height cm'], weight: ['体重', 'Weight'], bp: ['血压（可不填）', 'Blood pressure (optional)'],
+  glucose: ['血糖（可不填）', 'Blood sugar (optional)'], location: ['所在地', 'Location'], occupation: ['职业', 'Occupation'], ibo: ['IBO（你的名字）', 'IBO (your name)'],
+  askGroup: ['平时有没有下面这些情况？有的就点。', 'Do any of these happen to you? Tap the ones that do.'],
+  none: ['都没有', 'None of these'], ticked: ['已勾', 'Ticked'], items: ['项', ''],
+  lifeAsk: ['下面这些习惯，你有哪些？', 'Which of these habits apply to you?'],
+  history: ['病史和用药', 'History and medicine'],
+  drugAllergy: ['药物过敏', 'Drug allergy'], foodAllergy: ['食物过敏', 'Food allergy'], allergyText: ['过敏的是什么', 'Allergic to what'],
+  surgery: ['做过手术', 'Had surgery'], surgeryText: ['什么手术、哪一年', 'What surgery, which year'],
+  illness: ['既往病史', 'Past conditions'], meds: ['正在服用的药物', 'Medicine taken now'], medsOther: ['药名、吃了多久', 'Which medicine, for how long'],
+  other: ['其他', 'Other'], workEnv: ['工作环境', 'Work environment'], selfReport: ['目前身体状况（顾客自述）', 'How they feel now (in their words)'],
+  top: ['最希望改善的 2 到 3 项', 'The 2 or 3 they most want to improve'],
+  topSub: ['数完一共多少项，然后问："这些症状当中，你最在意、最困扰你的是哪两项？"', 'After counting, ask: "Of all these, which two bother you the most?"'],
+  howLong: ['出现多久了', 'How long'], cause: ['对方觉得是什么原因引起的', 'What they think causes it'], remedy: ['现在用什么方式解决或缓解', 'What they do about it now'],
+  long: [['一个月内', '1 到 6 个月', '半年到 2 年', '2 年以上'], ['Under a month', '1 to 6 months', '6 months to 2 years', 'Over 2 years']],
+  noTicked: ['没有勾选任何症状，可以直接生成报告（会根据生活习惯来写）。', 'No symptoms ticked. The report will be based on their habits.'],
+  review: ['确认并生成报告', 'Review and create the report'], total: ['症状合计', 'Symptoms in total'], habits: ['不良生活习惯', 'Habits ticked'],
+  next: ['下一步', 'Next'], back: ['上一步', 'Back'], submit: ['生成报告', 'Create report'], skip: ['跳过这组', 'Skip this group'],
+  making: ['正在生成跟踪反馈表，大约半分钟…', 'Writing the follow-up report, about half a minute…'],
+  makingSub: ['可以趁这个时间问问对方今天的感受。', 'A good moment to ask how they are feeling today.'],
+  offline: ['现在没有网络。记录已经存在手机上，有网后会自动生成报告。', 'No connection. The record is saved on this phone and the report will be created once you are online.'],
+  failed: ['生成失败：', 'Could not create the report: '], retry: ['重试', 'Retry'],
+  flag: ['这一项建议对方尽快就医，报告里也会写明。', 'Suggest they see a doctor soon about this one. The report will say so too.'],
+  maleSkip: ['男士已自动跳过月经与妇科这一组。', 'The menstrual and gynecological group is skipped for men.'],
+  showGroup: ['仍然显示这一组', 'Show this group anyway'],
+  rep: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow-up Report'],
+  s1: ['一、健康观念故事', '1. Health stories'], s2: ['二、生活习惯的梳理', '2. Your daily habits'], s3: ['三、生活和工作环境', '3. Life and work environment'],
+  s4: ['四、推荐进入社群学习', '4. A group to keep you on track'], s5: ['五、非医疗的方法', '5. Non-medical methods'],
+  causes: ['可能的原因', 'What may be behind it'], page: ['书第 {p} 页', 'book page {p}'],
+  now: ['现在', 'Now'], step: ['这周先做', 'This week'], nextStep: ['做到之后', 'Then'],
+  iboNote: ['IBO 备注（顾客看不到）', 'IBO note (the customer does not see this)'], products: ['产品', 'Products'],
+  talk: ['现在可以这样说', 'What to say now'], followup: ['跟进', 'Follow-up'],
+  bookText: ['《症状解读326项》原文', 'From the 326 Symptoms book'],
+  edit: ['编辑', 'Edit'], save: ['保存', 'Save'], cancel: ['取消', 'Cancel'], send: ['发给顾客', 'Send to customer'],
+  copy: ['复制文字', 'Copy text'], link: ['复制链接', 'Copy link'], copied: ['已复制', 'Copied'], saved: ['已保存', 'Saved'],
+  regen: ['重新生成', 'Create again'], sent: ['已发出', 'Sent'], drafted: ['报告已生成', 'Report ready'], edited: ['已修改', 'Edited'],
+  error: ['生成失败', 'Failed'], drafting: ['生成中', 'Writing'], queued: ['未同步', 'Not synced'], inprog: ['填写中', 'In progress'],
+  banned: ['这段文字里有不能对顾客说的话（停药、治好等），请修改后再保存：', 'This text has words we never say to customers (stopping medicine, cures). Please change it before saving: '],
+  signin: ['请先用 IBO 码登录', 'Sign in with the IBO code first'], signBtn: ['登录', 'Sign in'],
+  date: ['日期', 'Date'], whoTop: ['最希望改善', 'Most wants to improve'], hist: ['手术史 / 其他疾病', 'Surgery / other conditions'],
+  sendSub: ['链接页中英文都可以切换。复制文字适合直接贴到 WhatsApp 或微信。', 'The link page switches between Chinese and English. Copy text to paste into WhatsApp or WeChat.'],
+  update: ['有新版本，填完这份后会自动更新。', 'A new version is ready and will load after this form.'],
+  delDraft: ['删除', 'Delete'], confirmDel: ['确定删除这份未完成的记录吗？', 'Delete this unfinished record?']
+};
+const t = (k) => (T[k] ? T[k][lang === 'zh' ? 0 : 1] : k);
+function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; LS.set('pv_lang_sc', lang); try { localStorage.setItem('pv_lang', lang); } catch (e) {} render(); }
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const L2 = (o) => o ? (o[lang] || o.zh) : '';
+function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
+
+/* ---------- steps of the form ---------- */
+function steps(d) {
+  const s = [{ k: 'basic' }];
+  F.groups.forEach((g, i) => {
+    if (g.female && d.basic.gender === 'M' && !d.showFemale) return;
+    s.push({ k: 'group', i });
+  });
+  F.lifestyle.forEach((g, i) => s.push({ k: 'life', i }));
+  s.push({ k: 'history' }, { k: 'top' }, { k: 'review' });
+  return s;
+}
+function newDraft() {
+  return { clientId: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: new Date().toISOString(),
+    ibo: LS.get('sc_ibo', ''), step: 0, status: 'inprog',
+    basic: { name: '', phone: '', gender: '', age: '', height: '', weight: '', bp: '', glucose: '', location: '', occupation: '' },
+    symptoms: [], lifestyle: {}, history: { drugAllergy: false, foodAllergy: false, allergyText: '', surgery: false, surgeryText: '', illness: [], illnessOther: '', meds: [], medsOther: '' },
+    workEnv: '', selfReport: '', top: [] };
+}
+
+/* ---------- views ---------- */
+function go(v, arg) {
+  view = v;
+  if (v === 'form') state = arg;
+  if (v === 'report') { cur = null; editing = false; loadRecord(arg); }
+  history.replaceState(null, '', v === 'report' ? '#r=' + arg : v === 'form' ? '#f=' + arg.clientId : '#');
+  render(); scrollTo(0, 0);
+}
+function render() {
+  document.documentElement.lang = lang;
+  document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '中';
+  document.getElementById('hd').textContent = t('title');
+  const app = document.getElementById('app');
+  document.querySelectorAll('.bar').forEach(b => b.remove());
+  if (!F) { app.innerHTML = '<div class="spin"></div>'; return; }
+  if (!AdminSession.has()) {
+    app.innerHTML = `<div class="card"><h2>${t('signin')}</h2><p><button class="btn" onclick="AdminSession.login(render)">${t('signBtn')}</button></p></div>${ver()}`;
+    return;
+  }
+  if (view === 'form' && state) return renderForm(app);
+  if (view === 'report') return renderReport(app);
+  renderList(app);
+}
+const ver = () => `<div class="ver">v${VERSION}${window.__newVer ? ' · ' + t('update') : ''}</div>`;
+
+let listCache = null, showAll = false;
+async function renderList(app) {
+  const ds = Object.values(drafts()).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  const statusTag = (s) => `<span class="tag ${s === 'sent' ? 'green' : s === 'error' ? 'red' : s === 'queued' || s === 'inprog' ? 'amber' : ''}">${t(s)}</span>`;
+  app.innerHTML = `
+    <div class="card"><button class="btn" style="width:100%" onclick="startNew()">＋ ${t('new')}</button></div>
+    ${ds.length ? `<div class="card"><h3 style="margin-top:0">${t('drafts')}</h3>${ds.map(d => `
+      <div class="list-item"><div class="grow" onclick="resume('${d.clientId}')"><b>${esc(d.basic.name || '—')}</b>
+      <span class="sub">${new Date(d.created).toLocaleString()} · ${d.symptoms.length} ${t('items')}</span></div>
+      ${statusTag(d.status)}<button class="btn small ghost" onclick="delDraft('${d.clientId}')">${t('delDraft')}</button></div>`).join('')}</div>` : ''}
+    <div class="card"><h3 style="margin-top:0;display:flex;align-items:center">${t('done')}<span style="flex:1"></span>
+      <button class="btn small ghost" onclick="showAll=!showAll;listCache=null;render()">${showAll ? t('onlyMine') : t('all')}</button></h3>
+      <div id="srv"><div class="spin"></div></div></div>${ver()}`;
+  try {
+    if (!listCache) {
+      const r = await fetch(API + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()),
+        body: JSON.stringify(showAll ? { action: 'list' } : { action: 'list', ids: mine() }) });
+      if (r.status === 401) { AdminSession.logout(); return render(); }
+      listCache = (await r.json()).items || [];
+    }
+    const el = document.getElementById('srv'); if (!el) return;
+    el.innerHTML = listCache.length ? listCache.map(i => `
+      <div class="list-item" onclick="go('report','${i.id}')"><div class="grow"><b>${esc(i.name)}</b>
+      <span class="sub">${new Date(i.created).toLocaleString()}${i.ibo ? ' · ' + esc(i.ibo) : ''} · ${i.count} ${t('items')}</span></div>${statusTag(i.status)}</div>`).join('')
+      : `<p class="sub">${t('empty')}</p>`;
+  } catch (e) { const el = document.getElementById('srv'); if (el) el.innerHTML = `<p class="note amber">${t('offline')}</p>`; }
+}
+function startNew() { const d = newDraft(); saveDraft(d); go('form', d); }
+function resume(id) { const d = drafts()[id]; if (!d) return; if (d.status === 'queued') return submitDraft(d); go('form', d); }
+function delDraft(id) { if (confirm(t('confirmDel'))) { dropDraft(id); render(); } }
+
+/* ---------- the form ---------- */
+function persist() { state.updated = new Date().toISOString(); saveDraft(state); }
+function renderForm(app) {
+  const st = steps(state); if (state.step >= st.length) state.step = st.length - 1;
+  const s = st[state.step];
+  const pct = Math.round((state.step / (st.length - 1)) * 100);
+  let html = `<div class="progress"><i style="width:${pct}%"></i></div>`;
+  const B = state.basic;
+  if (s.k === 'basic') {
+    html += `<div class="card"><h2>${t('basic')}</h2><p class="sub">${t('basicSub')}</p>
+      <label class="f">${t('name')} *</label><input type="text" value="${esc(B.name)}" oninput="state.basic.name=this.value;persist()" autocomplete="off">
+      <label class="f">${t('phone')}</label><input type="tel" value="${esc(B.phone)}" oninput="state.basic.phone=this.value;persist()">
+      <label class="f">${t('gender')} *</label><div class="chips">
+        <button class="chip ${B.gender === 'F' ? 'on' : ''}" onclick="state.basic.gender='F';persist();render()">${t('female')}</button>
+        <button class="chip ${B.gender === 'M' ? 'on' : ''}" onclick="state.basic.gender='M';persist();render()">${t('male')}</button></div>
+      <div class="row3"><div><label class="f">${t('age')}</label><input type="number" inputmode="numeric" value="${esc(B.age)}" oninput="state.basic.age=this.value;persist()"></div>
+        <div><label class="f">${t('height')}</label><input type="number" inputmode="decimal" value="${esc(B.height)}" oninput="state.basic.height=this.value;persist()"></div>
+        <div><label class="f">${t('weight')}</label><input type="text" value="${esc(B.weight)}" oninput="state.basic.weight=this.value;persist()"></div></div>
+      <div class="row"><div><label class="f">${t('bp')}</label><input type="text" value="${esc(B.bp)}" oninput="state.basic.bp=this.value;persist()"></div>
+        <div><label class="f">${t('glucose')}</label><input type="text" value="${esc(B.glucose)}" oninput="state.basic.glucose=this.value;persist()"></div></div>
+      <div class="row"><div><label class="f">${t('location')}</label><input type="text" value="${esc(B.location)}" oninput="state.basic.location=this.value;persist()"></div>
+        <div><label class="f">${t('occupation')}</label><input type="text" value="${esc(B.occupation)}" oninput="state.basic.occupation=this.value;persist()"></div></div>
+      <label class="f">${t('ibo')}</label><input type="text" value="${esc(state.ibo)}" oninput="state.ibo=this.value;LS.set('sc_ibo',this.value);persist()"></div>`;
+  }
+  if (s.k === 'group') {
+    const g = F.groups[s.i];
+    const male = state.basic.gender === 'M';
+    const hidden = g.optMale && male && !state.showBreast;
+    html += `<div class="card"><h2>${L2(g)}</h2><p class="sub">${t('askGroup')}</p>`;
+    if (hidden) html += `<p class="sub">${L2(g)}</p><button class="btn small ghost" onclick="state.showBreast=true;persist();render()">${t('showGroup')}</button>`;
+    else html += `<div class="chips">${g.items.map(n => {
+      const on = state.symptoms.includes(n), flag = F.redFlags.includes(n);
+      return `<button class="chip ${on ? 'on' : ''} ${flag ? 'flag' : ''}" onclick="tick(${n})"><span class="no">${n}</span>${esc(L2(F.symptoms[n]))}</button>`; }).join('')}</div>
+      ${g.items.some(n => F.redFlags.includes(n) && state.symptoms.includes(n)) ? `<div class="note red">${t('flag')}</div>` : ''}
+      <p style="margin:14px 0 0"><button class="btn small ghost" onclick="noneIn(${s.i})">${t('none')}</button></p>`;
+    if (g.zh === '乳房' && male && state.showBreast === undefined) {}
+    html += `</div>`;
+    const nextFemale = F.groups.findIndex(x => x.female);
+    if (male && s.i === nextFemale - 1 && !state.showFemale) html += `<div class="note green">${t('maleSkip')} <a href="#" onclick="state.showFemale=true;persist();render();return false">${t('showGroup')}</a></div>`;
+  }
+  if (s.k === 'life') {
+    const g = F.lifestyle[s.i]; const sel = state.lifestyle[g.zh] || [];
+    html += `<div class="card"><h2>${L2(g)}</h2><p class="sub">${t('lifeAsk')}</p><div class="chips">${g.items.map((it, j) =>
+      `<button class="chip ${sel.includes(j) ? 'on' : ''}" onclick="tickLife('${g.zh}',${j})">${esc(L2(it))}</button>`).join('')}</div>
+      <p style="margin:14px 0 0"><button class="btn small ghost" onclick="state.lifestyle['${g.zh}']=[];persist();nextStep()">${t('none')}</button></p></div>`;
+  }
+  if (s.k === 'history') {
+    const H = state.history, ft = F.footer;
+    const cb = (arr, key) => `<button class="chip ${H[arr].includes(key) ? 'on' : ''}" onclick="toggleArr('${arr}','${key}')">${esc(L2(ft[key]) || key)}</button>`;
+    html += `<div class="card"><h2>${t('history')}</h2>
+      <div class="chips"><button class="chip ${H.drugAllergy ? 'on' : ''}" onclick="state.history.drugAllergy=!state.history.drugAllergy;persist();render()">${t('drugAllergy')}</button>
+        <button class="chip ${H.foodAllergy ? 'on' : ''}" onclick="state.history.foodAllergy=!state.history.foodAllergy;persist();render()">${t('foodAllergy')}</button>
+        <button class="chip ${H.surgery ? 'on' : ''}" onclick="state.history.surgery=!state.history.surgery;persist();render()">${t('surgery')}</button></div>
+      ${H.drugAllergy || H.foodAllergy ? `<label class="f">${t('allergyText')}</label><input type="text" value="${esc(H.allergyText)}" oninput="state.history.allergyText=this.value;persist()">` : ''}
+      ${H.surgery ? `<label class="f">${t('surgeryText')}</label><input type="text" value="${esc(H.surgeryText)}" oninput="state.history.surgeryText=this.value;persist()">` : ''}
+      <label class="f">${t('illness')}</label><div class="chips">${['高血压', '糖尿病', '冠心病'].map(k => cb('illness', k)).join('')}</div>
+      <input type="text" style="margin-top:8px" placeholder="${t('other')}" value="${esc(H.illnessOther)}" oninput="state.history.illnessOther=this.value;persist()">
+      <label class="f">${t('meds')}</label><div class="chips">${['降压药', '降糖药', '心脑血管病药物'].map(k => cb('meds', k)).join('')}</div>
+      <input type="text" style="margin-top:8px" placeholder="${t('medsOther')}" value="${esc(H.medsOther)}" oninput="state.history.medsOther=this.value;persist()">
+      <label class="f">${t('workEnv')}</label><input type="text" value="${esc(state.workEnv)}" oninput="state.workEnv=this.value;persist()">
+      <label class="f">${t('selfReport')}</label><textarea oninput="state.selfReport=this.value;persist()">${esc(state.selfReport)}</textarea></div>`;
+  }
+  if (s.k === 'top') {
+    html += `<div class="card"><h2>${t('top')}</h2><p class="note green" style="margin-top:0">${t('topSub')}</p>
+      <p><b>${t('total')}：${state.symptoms.length}</b></p>`;
+    if (!state.symptoms.length) html += `<p class="sub">${t('noTicked')}</p>`;
+    else html += `<div class="chips">${state.symptoms.slice().sort((a, b) => a - b).map(n => {
+      const on = state.top.some(x => x.n === n);
+      return `<button class="chip ${on ? 'on' : ''}" onclick="pickTop(${n})"><span class="no">${n}</span>${esc(L2(F.symptoms[n]))}</button>`; }).join('')}</div>`;
+    state.top.forEach((x, i) => {
+      html += `<h3>${i + 1}. ${esc(L2(F.symptoms[x.n]))}</h3>
+        <label class="f">${t('howLong')}</label><div class="chips">${T.long[lang === 'zh' ? 0 : 1].map((o, j) =>
+          `<button class="chip ${x.howLongIdx === j ? 'on' : ''}" onclick="state.top[${i}].howLongIdx=${j};state.top[${i}].howLong=T.long[0][${j}];persist();render()">${o}</button>`).join('')}</div>
+        <label class="f">${t('cause')}</label><input type="text" value="${esc(x.cause)}" oninput="state.top[${i}].cause=this.value;persist()">
+        <label class="f">${t('remedy')}</label><input type="text" value="${esc(x.remedy)}" oninput="state.top[${i}].remedy=this.value;persist()">`;
+    });
+    html += `</div>`;
+  }
+  if (s.k === 'review') {
+    const habits = Object.values(state.lifestyle).reduce((a, v) => a + v.length, 0);
+    html += `<div class="card"><h2>${t('review')}</h2><div class="rep"><div class="kv">
+      <span>${t('name')}</span><span>${esc(B.name)}</span><span>${t('total')}</span><span>${state.symptoms.length}</span>
+      <span>${t('habits')}</span><span>${habits}</span><span>${t('whoTop')}</span><span>${state.top.map(x => esc(L2(F.symptoms[x.n]))).join('、') || '—'}</span></div></div>
+      ${state.symptoms.some(n => F.redFlags.includes(n)) ? `<div class="note red">${t('flag')}</div>` : ''}</div>`;
+  }
+  html += ver();
+  app.innerHTML = html;
+  const bar = document.createElement('div'); bar.className = 'bar';
+  const canNext = s.k !== 'basic' || (B.name.trim() && B.gender);
+  const topOk = s.k !== 'top' || !state.symptoms.length || state.top.length >= 1;
+  bar.innerHTML = `${state.step ? `<button class="btn ghost" onclick="prevStep()">${t('back')}</button>` : `<button class="btn ghost" onclick="go('list')">✕</button>`}
+    <span class="grow">${t('ticked')} ${state.symptoms.length} ${t('items')}</span>
+    ${s.k === 'review' ? `<button class="btn" onclick="submitDraft(state)">${t('submit')}</button>`
+      : `<button class="btn" ${canNext && topOk ? '' : 'disabled'} onclick="nextStep()">${t('next')}</button>`}`;
+  document.body.appendChild(bar);
+}
+function tick(n) { const i = state.symptoms.indexOf(n); if (i >= 0) { state.symptoms.splice(i, 1); state.top = state.top.filter(x => x.n !== n); } else state.symptoms.push(n); persist(); render(); }
+function noneIn(gi) { const g = F.groups[gi]; state.symptoms = state.symptoms.filter(n => !g.items.includes(n)); state.top = state.top.filter(x => state.symptoms.includes(x.n)); persist(); nextStep(); }
+function tickLife(sec, j) { const a = state.lifestyle[sec] = state.lifestyle[sec] || []; const i = a.indexOf(j); if (i >= 0) a.splice(i, 1); else a.push(j); persist(); render(); }
+function toggleArr(arr, key) { const a = state.history[arr]; const i = a.indexOf(key); if (i >= 0) a.splice(i, 1); else a.push(key); persist(); render(); }
+function pickTop(n) { const i = state.top.findIndex(x => x.n === n); if (i >= 0) state.top.splice(i, 1); else if (state.top.length < 3) state.top.push({ n, howLong: '', howLongIdx: null, cause: '', remedy: '' }); else toast(lang === 'zh' ? '最多选 3 项' : 'Pick up to 3'); persist(); render(); }
+function nextStep() { state.step++; persist(); render(); scrollTo(0, 0); }
+function prevStep() { state.step = Math.max(0, state.step - 1); persist(); render(); scrollTo(0, 0); }
+
+/* ---------- submit: the report is drafted at once ---------- */
+function payload(d) {
+  const labels = { zh: {}, en: {} };
+  d.symptoms.forEach(n => { labels.zh[n] = F.symptoms[n].zh; labels.en[n] = F.symptoms[n].en; });
+  const lifestyle = {};
+  F.lifestyle.forEach(g => { const sel = d.lifestyle[g.zh] || []; if (sel.length) lifestyle[g.zh] = sel.map(j => g.items[j].zh); });
+  return { clientId: d.clientId, ibo: d.ibo, lang, created: d.created, basic: d.basic, symptoms: d.symptoms.slice().sort((a, b) => a - b),
+    lifestyle, history: d.history, workEnv: d.workEnv, selfReport: d.selfReport, occupation: d.basic.occupation,
+    top: d.top.map(x => ({ n: x.n, name: F.symptoms[x.n].zh, howLong: x.howLong, cause: x.cause, remedy: x.remedy })), labels };
+}
+async function submitDraft(d) {
+  d.status = 'queued'; saveDraft(d); view = 'making';
+  document.querySelectorAll('.bar').forEach(b => b.remove());
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="card" style="text-align:center"><div class="spin"></div><h2>${t('making')}</h2><p class="sub">${t('makingSub')}</p></div>`;
+  try {
+    const r = await fetch(API + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()),
+      body: JSON.stringify({ action: 'submit', form: payload(d) }) });
+    if (r.status === 401) { AdminSession.logout(); view = 'list'; return render(); }
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    addMine(j.id); dropDraft(d.clientId); listCache = null;
+    go('report', j.id);
+  } catch (e) {
+    if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(e.message)) {
+      app.innerHTML = `<div class="card"><p class="note amber">${t('offline')}</p><button class="btn" onclick="go('list')">OK</button></div>`;
+    } else {
+      app.innerHTML = `<div class="card"><p class="note red">${t('failed')}${esc(e.message)}</p><button class="btn" onclick="submitDraft(drafts()['${d.clientId}'])">${t('retry')}</button> <button class="btn ghost" onclick="go('list')">OK</button></div>`;
+    }
+  }
+}
+async function flushQueue() {
+  if (!navigator.onLine || !AdminSession.has()) return;
+  for (const d of Object.values(drafts()).filter(x => x.status === 'queued')) {
+    try {
+      const r = await fetch(API + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()),
+        body: JSON.stringify({ action: 'submit', form: payload(d) }) });
+      if (r.ok) { const j = await r.json(); addMine(j.id); dropDraft(d.clientId); listCache = null; }
+    } catch (e) {}
+  }
+  if (view === 'list') render();
+}
+addEventListener('online', flushQueue);
+
+/* ---------- the report ---------- */
+async function loadRecord(id) {
+  try {
+    const r = await fetch(API + '/api/selfcheck?id=' + id, { headers: AdminSession.headers() });
+    if (r.status === 401) { AdminSession.logout(); return render(); }
+    cur = await r.json(); if (!r.ok) throw new Error(cur.error);
+    if (!BOOK) fetch('data/selfcheck/book.json?v=' + VERSION).then(r => r.json()).then(b => { BOOK = b; if (view === 'report') render(); }).catch(() => {});
+  } catch (e) { cur = { error: e.message }; }
+  if (view === 'report') render();
+}
+const R = () => cur && cur.report && (cur.report[lang] || cur.report.zh);
+function edField(path, val, tag = 'span') { return `<${tag} class="ed" data-path="${path}" ${editing ? 'contenteditable="true"' : ''}>${esc(val)}</${tag}>`; }
+function renderReport(app) {
+  if (!cur) { app.innerHTML = '<div class="spin"></div>'; return; }
+  if (cur.error && !cur.form) { app.innerHTML = `<div class="card note red">${esc(cur.error)}</div>`; return; }
+  const f = cur.form, b = f.basic || {}, r = R();
+  const status = `<span class="tag ${cur.status === 'sent' ? 'green' : cur.status === 'error' ? 'red' : ''}">${t(cur.status)}</span>`;
+  let html = `<div class="card rep ${editing ? 'editing' : ''}"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">${t('rep')}</h2>${status}</div>
+    <div class="kv"><span>${t('date')}</span><span>${new Date(cur.created).toLocaleDateString()}</span>
+    <span>${t('name')}</span><span>${esc(b.name)} · ${b.gender === 'M' ? t('male') : b.gender === 'F' ? t('female') : ''} ${b.age ? '· ' + esc(b.age) : ''}</span>
+    ${b.weight || b.bp || b.glucose ? `<span>${t('weight')} / ${t('bp').split('（')[0].split(' (')[0]} / ${t('glucose').split('（')[0].split(' (')[0]}</span><span>${esc(b.weight || '—')} / ${esc(b.bp || '—')} / ${esc(b.glucose || '—')}</span>` : ''}
+    <span>${t('hist')}</span><span>${esc([f.history.surgery ? f.history.surgeryText || t('surgery') : '', (f.history.illness || []).join('、'), f.history.illnessOther].filter(Boolean).join('；') || '—')}</span>
+    <span>${t('total')}</span><span>${(f.symptoms || []).length}</span>
+    <span>${t('whoTop')}</span><span>${(f.top || []).map(x => esc(L2(F.symptoms[x.n])) + (x.howLong ? `（${esc(x.howLong)}）` : '')).join('；') || '—'}</span></div>`;
+  if (cur.status === 'error' || !r) {
+    html += `<p class="note red">${t('failed')}${esc(cur.error || '')}</p><button class="btn" onclick="regen()">${t('regen')}</button></div>${ver()}`;
+    app.innerHTML = html; return;
+  }
+  if (r.doctor) html += `<div class="note red">${esc(r.doctor)}</div>`;
+  if (r.medNote) html += `<div class="note amber">${esc(r.medNote)}</div>`;
+  html += `<p>${edField('opening', r.opening)}</p>`;
+  if ((r.causes || []).length) {
+    html += `<h3>${t('causes')}</h3>` + r.causes.map((c, i) => `<p><b>${esc(c.symptom)}</b>：${edField(`causes.${i}.text`, c.text)}</p>
+      ${BOOK && BOOK[c.n] ? `<details class="book"><summary>${t('bookText')} · ${esc(F.symptoms[c.n] ? F.symptoms[c.n].zh : '')}（${t('page').replace('{p}', F.symptoms[c.n] ? F.symptoms[c.n].page : '')}）</summary>${BOOK[c.n].map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}`).join('');
+  }
+  html += `<h3>${t('s1')}</h3><ul>${(r.stories || []).map((s, i) => `<li><b>《${esc(s.title)}》</b> ${t('page').replace('{p}', s.page)}<br>${edField(`stories.${i}.why`, s.why)}</li>`).join('')}</ul>`;
+  html += `<h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map((x, i) => `<li><b>${esc(x.area)}</b>：${t('now')} ${edField(`lifestyle.${i}.now`, x.now)}<br>
+    ${t('step')}：${edField(`lifestyle.${i}.step`, x.step)}<br>${t('nextStep')}：${edField(`lifestyle.${i}.next`, x.next)}</li>`).join('')}</ul>`;
+  html += `<h3>${t('s3')}</h3><p>${edField('environment', r.environment)}</p>`;
+  html += `<h3>${t('s4')}</h3><ul>${(r.community || []).map((x, i) => `<li><b>${esc(x.name)}</b>：${edField(`community.${i}.why`, x.why)}</li>`).join('')}</ul>`;
+  html += `<h3>${t('s5')}</h3><ul>${(r.nonmedical || []).map((x, i) => `<li><b>${esc(x.title)}</b>：${edField(`nonmedical.${i}.how`, x.how)}</li>`).join('')}</ul>`;
+  html += `<p>${edField('closing', r.closing)}</p>`;
+  const ib = r.ibo || {};
+  html += `<div class="ibo"><h3>${t('iboNote')}</h3>
+    <p><b>${t('products')}</b></p><ul>${(ib.products || []).map(p => `<li><b>${esc(p.name)}</b>：${esc(p.why)}</li>`).join('')}</ul>
+    <p><b>${t('talk')}</b></p><ul>${(ib.talk || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p><b>${t('followup')}</b>：${esc(ib.followup || '')}</p></div></div>`;
+  if (cur.view) html += `<div class="card"><p class="sub">${t('sendSub')}</p><p style="word-break:break-all;font-size:14px">${esc(viewLink())}</p>
+    <button class="btn small" onclick="copy(viewLink())">${t('link')}</button> <button class="btn small ghost" onclick="copy(plainText())">${t('copy')}</button></div>`;
+  html += ver();
+  app.innerHTML = html;
+  const bar = document.createElement('div'); bar.className = 'bar';
+  bar.innerHTML = editing
+    ? `<button class="btn ghost" onclick="editing=false;render()">${t('cancel')}</button><span class="grow"></span><button class="btn" onclick="saveEdits()">${t('save')}</button>`
+    : `<button class="btn ghost" onclick="editing=true;render()">${t('edit')}</button><button class="btn ghost" onclick="copy(plainText())">${t('copy')}</button><span class="grow"></span><button class="btn" onclick="sendIt()">${cur.view ? t('sent') + ' ✓' : t('send')}</button>`;
+  document.body.appendChild(bar);
+}
+function setPath(obj, path, val) { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach(k => { o = o[isNaN(k) ? k : +k]; }); o[ks[ks.length - 1]] = val; }
+async function post(body) {
+  const r = await fetch(API + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()), body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) { const e = new Error(j.error || r.status); e.data = j; throw e; } return j;
+}
+async function saveEdits() {
+  const rep = JSON.parse(JSON.stringify(cur.report)); const target = rep[lang] || rep.zh;
+  document.querySelectorAll('.ed[data-path]').forEach(el => setPath(target, el.dataset.path, el.innerText.trim()));
+  try { cur = await post({ action: 'save', id: cur.id, report: rep }); editing = false; listCache = null; toast(t('saved')); render(); }
+  catch (e) { alert(e.data && e.data.error === 'banned' ? t('banned') + e.data.hits.join(', ') : t('failed') + e.message); }
+}
+async function regen() { const app = document.getElementById('app'); app.innerHTML = `<div class="card" style="text-align:center"><div class="spin"></div><h2>${t('making')}</h2></div>`;
+  try { cur = await post({ action: 'generate', id: cur.id }); } catch (e) { cur.error = e.message; } render(); }
+async function sendIt() { if (!cur.view) { try { cur = await post({ action: 'send', id: cur.id }); listCache = null; } catch (e) { return alert(t('failed') + e.message); } } render(); copy(viewLink()); }
+const viewLink = () => `${SITE}/selfcheck-view.html?v=${cur.view}&lang=${lang}`;
+function plainText() {
+  const r = R(), f = cur.form; if (!r) return '';
+  const out = [t('rep'), `${f.basic.name} · ${new Date(cur.created).toLocaleDateString()}`, ''];
+  if (r.doctor) out.push(r.doctor, ''); if (r.medNote) out.push(r.medNote, '');
+  out.push(r.opening, '');
+  (r.causes || []).forEach(c => out.push(`${c.symptom}：${c.text}`)); out.push('');
+  out.push(t('s1')); (r.stories || []).forEach(s => out.push(`《${s.title}》${t('page').replace('{p}', s.page)}：${s.why}`)); out.push('');
+  out.push(t('s2')); (r.lifestyle || []).forEach(x => out.push(`${x.area}：${t('step')} ${x.step}；${t('nextStep')} ${x.next}`)); out.push('');
+  out.push(t('s3'), r.environment, '');
+  out.push(t('s4')); (r.community || []).forEach(x => out.push(`${x.name}：${x.why}`)); out.push('');
+  out.push(t('s5')); (r.nonmedical || []).forEach(x => out.push(`${x.title}：${x.how}`)); out.push('', r.closing);
+  if (cur.view) out.push('', viewLink());
+  return out.filter(x => x !== undefined).join('\n');
+}
+async function copy(s) { try { await navigator.clipboard.writeText(s); toast(t('copied')); } catch (e) { prompt('', s); } }
+
+/* ---------- self-update: a phone left open at an event loads the new version between customers ---------- */
+async function checkVersion() {
+  try {
+    const r = await fetch('selfcheck-version.txt?' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const v = (await r.text()).trim();
+    if (v && v !== VERSION) { if (view === 'list') location.reload(); else { window.__newVer = v; } }
+  } catch (e) {}
+}
+setInterval(checkVersion, 120000);
+addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
+/* ---------- start ---------- */
+(async function () {
+  lang = LS.get('pv_lang_sc', null) || ((() => { try { return localStorage.getItem('pv_lang'); } catch (e) { return null; } })() === 'en' ? 'en' : 'zh');
+  try { F = await (await fetch('data/selfcheck/form.json?v=' + VERSION)).json(); LS.set('sc_form', F); }
+  catch (e) { F = LS.get('sc_form', null); }   // offline at a venue: the copy from the last visit
+  const h = location.hash;
+  if (h.startsWith('#r=')) go('report', h.slice(3));
+  else if (h.startsWith('#f=') && drafts()[h.slice(3)]) go('form', drafts()[h.slice(3)]);
+  else render();
+  flushQueue();
+})();
+</script>
+</body>
+</html>

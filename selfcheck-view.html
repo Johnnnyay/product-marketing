@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>身体语言自检跟踪反馈表</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--off:#F7F9F7;--g100:#F0F3F0;--g500:#6E7B74;--g800:#2A332D;--navy:#3D5A4C;--green-l:#EDF2EE;--amber:#b45309;--amber-l:#fffbeb;--red:#b91c1c;--red-l:#fef2f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--off);color:var(--g800);font:16px/1.65 Inter,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center}
+header h1{font-size:16px;margin:0;flex:1;font-weight:600}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px}
+main{max-width:680px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:18px 16px;margin-bottom:14px}
+h2{font-size:21px;margin:0 0 6px}
+h3{font-size:16px;color:var(--navy);margin:20px 0 6px;padding-top:14px;border-top:1px solid var(--g100)}
+.meta{color:var(--g500);font-size:14px}
+ul{padding-left:20px;margin:6px 0}li{margin:8px 0}
+.note{border-radius:12px;padding:10px 12px;font-size:15px;margin:12px 0}
+.note.red{background:var(--red-l);color:var(--red)}.note.amber{background:var(--amber-l);color:var(--amber)}
+.foot{color:var(--g500);font-size:13px;text-align:center;margin:20px 0 40px}
+</style>
+</head>
+<body>
+<header><h1 id="hd"></h1><button id="lb" onclick="lang=lang==='zh'?'en':'zh';draw()"></button></header>
+<main id="app"><p class="meta">…</p></main>
+<script>
+/* Customer view of a sent 跟踪反馈表. Reads only the customer fields from the API (no IBO note, no products). */
+const API = 'https://health-intake-api.vercel.app';
+const qs = new URLSearchParams(location.search);
+let lang = qs.get('lang') === 'en' ? 'en' : 'zh', D = null, err = '';
+const T = { title: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow-up Report'], count: ['症状合计', 'Symptoms in total'],
+  top: ['最希望改善', 'Most want to improve'], causes: ['可能的原因', 'What may be behind it'],
+  s1: ['一、健康观念故事', '1. Health stories'], s2: ['二、生活习惯的梳理', '2. Your daily habits'], s3: ['三、生活和工作环境', '3. Life and work environment'],
+  s4: ['四、推荐进入社群学习', '4. A group to keep you on track'], s5: ['五、非医疗的方法', '5. Non-medical methods'],
+  page: ['《健康观念故事全集》第 {p} 页', 'Health Story Collection, page {p}'], step: ['这周先做', 'This week'], next: ['做到之后', 'Then'],
+  foot: ['这份反馈是生活方式上的建议，不是医疗诊断。身体有任何不适，请先看医生。', 'These are lifestyle suggestions, not a medical diagnosis. If anything feels wrong, please see a doctor first.'],
+  missing: ['找不到这份反馈，链接可能不完整。', 'This report could not be found. The link may be incomplete.'] };
+const t = k => T[k][lang === 'zh' ? 0 : 1];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function draw() {
+  document.documentElement.lang = lang; document.title = t('title');
+  document.getElementById('hd').textContent = t('title'); document.getElementById('lb').textContent = lang === 'zh' ? 'EN' : '中';
+  const app = document.getElementById('app');
+  if (err) { app.innerHTML = `<div class="card">${t('missing')}</div>`; return; }
+  if (!D) return;
+  const r = D[lang] || D.zh;
+  app.innerHTML = `<div class="card"><h2>${esc(D.name)}</h2><p class="meta">${D.date ? new Date(D.date).toLocaleDateString() : ''} · ${t('count')} ${D.count}</p>
+    ${r.doctor ? `<div class="note red">${esc(r.doctor)}</div>` : ''}${r.medNote ? `<div class="note amber">${esc(r.medNote)}</div>` : ''}
+    <p>${esc(r.opening)}</p>
+    ${(r.causes || []).length ? `<h3>${t('causes')}</h3>` + r.causes.map(c => `<p><b>${esc(c.symptom)}</b>：${esc(c.text)}</p>`).join('') : ''}
+    <h3>${t('s1')}</h3><ul>${(r.stories || []).map(s => `<li><b>《${esc(s.title)}》</b> <span class="meta">${t('page').replace('{p}', s.page)}</span><br>${esc(s.why)}</li>`).join('')}</ul>
+    <h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map(x => `<li><b>${esc(x.area)}</b>：${esc(x.now)}<br>${t('step')}：${esc(x.step)}<br>${t('next')}：${esc(x.next)}</li>`).join('')}</ul>
+    <h3>${t('s3')}</h3><p>${esc(r.environment)}</p>
+    <h3>${t('s4')}</h3><ul>${(r.community || []).map(x => `<li><b>${esc(x.name)}</b>：${esc(x.why)}</li>`).join('')}</ul>
+    <h3>${t('s5')}</h3><ul>${(r.nonmedical || []).map(x => `<li><b>${esc(x.title)}</b>：${esc(x.how)}</li>`).join('')}</ul>
+    <p>${esc(r.closing)}</p></div><p class="foot">${t('foot')}</p>`;
+}
+(async () => {
+  draw();
+  const v = qs.get('v') || '';
+  try { const r = await fetch(API + '/api/selfcheck?view=' + encodeURIComponent(v)); if (!r.ok) throw 0; D = await r.json(); }
+  catch (e) { err = 'x'; }
+  draw();
+})();
+</script>
+</body>
+</html>
