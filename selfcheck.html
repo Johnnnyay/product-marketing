@@ -133,7 +133,7 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
    The IBO goes through the 326-item form and the 116 habits with the customer, then the
    跟踪反馈表 is drafted at once (api/selfcheck) so the IBO can give advice on the spot.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-11-29.3';
+const VERSION = '2026-11-29.4';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
 let F = null, BOOK = null, STORIES = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
@@ -207,7 +207,7 @@ const T = {
   segA: ['顾客问卷', 'Customer form'], segB: ['身体自检 · IBO', 'Self-check · IBO'], homeH: ['身体自检', 'Body self-check'],
   homeLede: ['IBO 陪顾客当场填，填完马上出「身体语言自检跟踪反馈表」。', 'Fill it in with the customer, and the follow-up report is ready on the spot.'],
   signout: ['退出登录？', 'Sign out?'], storyFull: ['看故事全文', 'Read the full story (Chinese)'],
-  storyWarn: ['原文里有「{w}」这类说法，讲给顾客听时不要照念：不能说停药、不用吃药、能治好或医生治不好。顾客链接里不会显示这篇原文。', 'The original says things like "{w}". Never repeat that to a customer: no stopping medicine, no cure claims. The customer link does not show this text.'], flagShort: ['项建议就医', 'see a doctor']
+  storyWarn: ['原文里有「{w}」这类说法，讲给顾客听时不要照念：不能让人觉得可以停药、不用吃药，或者承诺能治好。顾客链接里不会显示这篇原文。', 'The original says things like "{w}". Never repeat that to a customer: nothing that suggests stopping medicine, and no cure promises. The customer link does not show this text.'], flagShort: ['项建议就医', 'see a doctor']
 };
 const t = (k) => (T[k] ? T[k][lang === 'zh' ? 0 : 1] : k);
 const C = () => lang === 'zh' ? '：' : ': ';
