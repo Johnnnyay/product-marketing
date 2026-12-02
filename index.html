@@ -517,6 +517,9 @@
     .edu-dated { margin: 0 0 18px; font-size: 13.5px; color: var(--gray-600); padding-left: 12px; border-left: 3px solid var(--gray-300, #cfd6d2); }
     .edu-listen { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 26px; padding: 10px 18px; border-radius: 999px; background: var(--navy); color: #fff; text-decoration: none; font-weight: 600; font-size: 14.5px; }
     .edu-listen svg { width: 15px; height: 15px; fill: currentColor; }
+    .edu-audio { margin: 0 0 26px; padding: 12px 14px; border-radius: 14px; background: var(--green-light, #EDF2EE); }
+    .edu-audio span { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+    .edu-audio audio { width: 100%; }
     .edu-searchbox { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; padding: 0 16px; height: 50px; border-radius: 999px; border: 1.5px solid var(--gray-200); background: #fff; }
     .edu-searchbox:focus-within { border-color: var(--navy); }
     .edu-searchbox input { flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 16px; background: none; color: var(--gray-800); }
@@ -3139,6 +3142,8 @@ function eduPainHtml(F) {
 }
 
 function eduListenHtml(l) {
+  /* A recording kept on this site (l.audio, a path in education/) plays right on the page. */
+  if (l.audio) return `<div class="edu-audio"><span>${t('Listen to the recording (Chinese)', '听这一课的录音')}</span><audio controls preload="none" src="${eduEsc(l.audio)}"></audio></div>`;
   return l.listen ? `<a class="edu-listen" href="${eduEsc(l.listen)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>${t('Listen to the original (Chinese)', '听原课')}</a>` : '';
 }
 function eduItemHtml(series, l) {
@@ -3164,7 +3169,7 @@ function eduItemHtml(series, l) {
           <span class="edu-item-n">${l.n}</span>
           <span class="edu-item-main">
             <span class="edu-item-title">${eduEsc(eduTitle(l))}</span>
-            <span class="edu-item-meta">${l.speaker ? eduEsc(l.speaker) + ' · ' : ''}${t(`${eduMins(l)} min read`, `约${l.mins}分钟`)}${l.listen ? ' · ' + t('recording', '可听原课') : ''}${eduWantsEn() && !eduHasEn(l) ? ' · ' + t('Chinese only for now', '') : ''}</span>
+            <span class="edu-item-meta">${l.speaker ? eduEsc(l.speaker) + ' · ' : ''}${t(`${eduMins(l)} min read`, `约${l.mins}分钟`)}${l.listen || l.audio ? ' · ' + t('recording', '可听原课') : ''}${eduWantsEn() && !eduHasEn(l) ? ' · ' + t('Chinese only for now', '') : ''}</span>
           </span>
           <span class="edu-item-chev" aria-hidden="true">›</span>
         </button></li>`;

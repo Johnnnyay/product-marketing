@@ -2688,6 +2688,199 @@
    ]
   },
   {
+   "id": "zjpx",
+   "title": "身体自检实战培训",
+   "titleEn": "Body Self-Check in Practice",
+   "groups": [
+    {
+     "part": "填表",
+     "partEn": "The form",
+     "title": "怎么和顾客一起填",
+     "titleEn": "Filling it in with the customer",
+     "ids": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05"
+     ]
+    },
+    {
+     "part": "跟进",
+     "partEn": "Follow-up",
+     "title": "跟踪表与答疑",
+     "titleEn": "The tracking report and Q&A",
+     "ids": [
+      "06",
+      "07",
+      "08"
+     ]
+    }
+   ],
+   "lessons": [
+    {
+     "id": "01",
+     "n": 1,
+     "title": "开场：为什么用这张表",
+     "titleEn": "Opening: why use this form",
+     "mins": 6,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/01.m4a",
+     "audioMins": 8,
+     "key": [
+      "这次培训专门讲怎么用身体自检表服务顾客、带来业绩，大家要带着空杯心态学，会后对照老师的方法复盘自己的做法。",
+      "凌敏老师用这张表做过三百多张，越熟悉转化率越高。",
+      "没有人会拒绝健康这个话题，所以对业余创业的人来说，这张表是跟别人破冰、建立连接的好工具。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "02",
+     "n": 2,
+     "title": "开口的那句话，这张表是什么",
+     "titleEn": "The opening line, and what the form is",
+     "mins": 6,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/02.m4a",
+     "audioMins": 7,
+     "key": [
+      "开口时可以说自己在业余学健康管理，有份作业要填健康表格，请对方花20分钟到半小时帮忙。",
+      "表的正面是326项症状，背面是116项不良生活方式：大病之前是小病，小病之前是症状，症状之前是不良的生活方式。",
+      "随身带着自检表、跟踪表、A4纸和笔，见面就能做；一半的表可以在线上开腾讯会议做，半小时左右完成。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "03",
+     "n": 3,
+     "title": "怎么问、谁打勾、按年龄抓重点",
+     "titleEn": "How to ask, who ticks, what to watch by age",
+     "mins": 6,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/03.m4a",
+     "audioMins": 7,
+     "key": [
+      "按部位成组提问，比如一次问完头疼、头晕、脑胀，不要一项一项问；男士可以跳过最后一列女性项目。",
+      "由你拿笔帮对方打勾，避免对方自己看漏；名字和基本信息让对方自己写，填完一定要数一共多少项。",
+      "按年龄抓重点：年轻人很少有的问题可以少问，50岁以上的人要重点问心脑血管方面的症状，做到又快又准。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "04",
+     "n": 4,
+     "title": "背面：116 项不良生活方式",
+     "titleEn": "The back: 116 unhealthy habits",
+     "mins": 10,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/04.m4a",
+     "audioMins": 12,
+     "key": [
+      "不良生活方式要落到具体，比如几点睡、吃不吃早餐、吃什么，背面的生活方式就是前面症状的原因。",
+      "先给自己认真填一张表，再从对方的饮食、睡眠和情绪习惯里看出营养缺什么，自然引出营养早餐。",
+      "睡眠是身体修复的时间，情绪和压力会消耗营养；健康要靠改掉不良生活方式、补上缺的营养，有病还是要找医生。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "05",
+     "n": 5,
+     "title": "填完必问的几件事",
+     "titleEn": "What to ask once the form is done",
+     "mins": 5,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/05.m4a",
+     "audioMins": 6,
+     "key": [
+      "填完表一定要问对方：这些症状当中，你最在意、最困扰的是哪两项，不问就等于白做。",
+      "还要问过往病史、药物过敏、做过的手术、正在用的药，以及症状出现多久、现在用什么方法解决。",
+      "这张表表面上是了解健康症状，实际上是在跟对方建立关系，陌生人、熟人和家人都可以做。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "06",
+     "n": 6,
+     "title": "跟踪表和两个真实案例",
+     "titleEn": "The tracking report and two real cases",
+     "mins": 11,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/06.m4a",
+     "audioMins": 13,
+     "key": [
+      "自检表是开门，真正带来转化的是跟踪表，填完表两三天内要根据对方的表格给出反馈，再连接一次。",
+      "跟踪表从对方最想解决的问题出发，给观念故事、饮食和生活习惯、生活环境和营养方面的建议。",
+      "烧烤夫妻的生活方式一时改不了，就先推荐两本书去学，这次没有业绩，但为以后的合作埋下伏笔。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "07",
+     "n": 7,
+     "title": "综合建议：健康四大基石",
+     "titleEn": "Overall advice: the four cornerstones of health",
+     "mins": 5,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/07.m4a",
+     "audioMins": 6,
+     "key": [
+      "做表时漏问了症状多久、用什么方法解决，就发信息补问，拿到这些信息才能写综合建议。",
+      "综合建议按健康四大基石：先用健康故事和病理解读改观念，再一步步调整饮食、睡眠、运动、心态，然后看生活工作环境，带进公益学习。",
+      "最后至少给两个非医疗的自然方法，让对方感到被关心而不是被推销，不跟进就白做了。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    },
+    {
+     "id": "08",
+     "n": 8,
+     "title": "答疑与收尾",
+     "titleEn": "Q&A and close",
+     "mins": 21,
+     "speaker": "凌敏 · Wendy",
+     "noEn": true,
+     "audio": "education/zjpx/audio/08.m4a",
+     "audioMins": 29,
+     "key": [
+      "对方嫌量大或不坚持时，从少量开始，把吃、动、睡、想四条腿一起调整，再用打卡群互相提醒。",
+      "这周的行动：先给自己和爸妈填表，念出来练习，先做五张，再给这五张做跟踪表，定行动量目标而不是结果目标。",
+      "症状多、能配的产品也多时，先解决对方当下最困扰的问题，问清多久、怎么处理、睡前做什么，找到根源。"
+     ],
+     "note": {
+      "zh": "由录音语音识别转写，已校对错字；个别听不清的词标了（？），以录音为准。",
+      "en": "Machine transcription of the recording with misheard words corrected; unclear words are marked (?). The recording is the reference."
+     }
+    }
+   ]
+  },
+  {
    "id": "sx326",
    "title": "症状解读326项",
    "titleEn": "The 326 Symptoms, Explained",
