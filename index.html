@@ -3148,7 +3148,7 @@ function eduListenHtml(l) {
 }
 function eduItemHtml(series, l) {
   /* A lesson still being transcribed opens when its recording can already be played */
-  if (l.pending && l.listen) return `
+  if (l.pending && (l.listen || l.audio)) return `
         <li><button class="edu-item" onclick="eduOpenLesson('${series.id}','${l.id}')">
           <span class="edu-item-n">${l.n}</span>
           <span class="edu-item-main">
@@ -3296,7 +3296,7 @@ async function renderEducationView() {
     host.innerHTML = `<article class="edu-wrap edu-read"><button class="edu-back" onclick="eduBack()">‹ ${eduEsc(eduSeriesTitle(series))}</button>
       <div class="edu-head"><div class="edu-kicker">${t(`Lesson ${l.n}`, `第${l.n}课`)}</div><h1 class="edu-lesson-title">${eduEsc(eduTitle(l))}</h1></div>
       ${eduListenHtml(l)}
-      <div class="edu-fallback">${t('This lesson is being transcribed and will appear here soon.', '这一课的逐字稿正在整理，整理好会放在这里。')}${l.listen ? t(' You can listen to the recording now.', '现在可以先听原课。') : ''}</div></article>`;
+      <div class="edu-fallback">${t('This lesson is being transcribed and will appear here soon.', '这一课的逐字稿正在整理，整理好会放在这里。')}${l.listen || l.audio ? t(' You can listen to the recording now.', '现在可以先听原课。') : ''}</div></article>`;
     return;
   }
   const isEn = eduWantsEn() && eduHasEn(series.lessons[idx]);
