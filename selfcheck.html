@@ -133,7 +133,7 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
    The IBO goes through the 326-item form and the 116 habits with the customer, then the
    跟踪反馈表 is drafted at once (api/selfcheck) so the IBO can give advice on the spot.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-11-29.4';
+const VERSION = '2026-12-18.1';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
 let F = null, BOOK = null, STORIES = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
@@ -457,9 +457,9 @@ function renderReport(app) {
     <div class="kv"><span>${t('date')}</span><span>${new Date(cur.created).toLocaleDateString()}</span>
     <span>${t('name')}</span><span>${esc(b.name)} · ${b.gender === 'M' ? t('male') : b.gender === 'F' ? t('female') : ''} ${b.age ? '· ' + esc(b.age) : ''}</span>
     ${b.weight || b.bp || b.glucose ? `<span>${t('weight')} / ${t('bp').split('（')[0].split(' (')[0]} / ${t('glucose').split('（')[0].split(' (')[0]}</span><span>${esc(b.weight || '—')} / ${esc(b.bp || '—')} / ${esc(b.glucose || '—')}</span>` : ''}
-    <span>${t('hist')}</span><span>${esc([f.history.surgery ? f.history.surgeryText || t('surgery') : '', (f.history.illness || []).join('、'), f.history.illnessOther].filter(Boolean).join('；') || '—')}</span>
+    <span>${t('hist')}</span><span>${esc([f.history.surgery ? f.history.surgeryText || t('surgery') : '', (f.history.illness || []).join(lang === 'zh' ? '、' : ', '), f.history.illnessOther].filter(Boolean).join(lang === 'zh' ? '；' : '; ') || '—')}</span>
     <span>${t('total')}</span><span>${(f.symptoms || []).length}</span>
-    <span>${t('whoTop')}</span><span>${(f.top || []).map(x => esc(L2(F.symptoms[x.n])) + (x.howLong ? `（${esc(x.howLong)}）` : '')).join('；') || '—'}</span></div>`;
+    <span>${t('whoTop')}</span><span>${(f.top || []).map(x => esc(L2(F.symptoms[x.n])) + (x.howLong ? (lang === 'zh' ? `（${esc(x.howLong)}）` : ` (${esc(x.howLong)})`) : '')).join(lang === 'zh' ? '；' : '; ') || '—'}</span></div>`;
   if (cur.status === 'error' || !r) {
     html += `<p class="note red">${t('failed')}${esc(cur.error || '')}</p><button class="btn" onclick="regen()">${t('regen')}</button></div>${ver()}`;
     app.innerHTML = html; return;
@@ -469,9 +469,9 @@ function renderReport(app) {
   html += `<p>${edField('opening', r.opening)}</p>`;
   if ((r.causes || []).length) {
     html += `<h3>${t('causes')}</h3>` + r.causes.map((c, i) => `<p><b>${esc(c.symptom)}</b>${C()}${edField(`causes.${i}.text`, c.text)}</p>
-      ${BOOK && BOOK[c.n] ? `<details class="book"><summary>${t('bookText')} · ${esc(F.symptoms[c.n] ? F.symptoms[c.n].zh : '')}（${t('page').replace('{p}', F.symptoms[c.n] ? F.symptoms[c.n].page : '')}）</summary>${BOOK[c.n].map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}`).join('');
+      ${lang === 'zh' && BOOK && BOOK[c.n] ? `<details class="book"><summary>${t('bookText')} · ${esc(F.symptoms[c.n] ? F.symptoms[c.n].zh : '')}（${t('page').replace('{p}', F.symptoms[c.n] ? F.symptoms[c.n].page : '')}）</summary>${BOOK[c.n].map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}`).join('');
   }
-  html += `<h3>${t('s1')}</h3><ul>${(r.stories || []).map((s, i) => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) + ' (《' + esc(s.title) + '》)' : '《' + esc(s.title) + '》'}</b> ${t('page').replace('{p}', s.page)}<br>${edField(`stories.${i}.why`, s.why)}${storyText(s.title)}</li>`).join('')}</ul>`;
+  html += `<h3>${t('s1')}</h3><ul>${(r.stories || []).map((s, i) => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) : '《' + esc(s.title) + '》'}</b> ${t('page').replace('{p}', s.page)}<br>${edField(`stories.${i}.why`, s.why)}${storyText(s.title)}</li>`).join('')}</ul>`;
   html += `<h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map((x, i) => `<li><b>${esc(x.area)}</b>${C()}${t('now')} ${edField(`lifestyle.${i}.now`, x.now)}<br>
     ${t('step')}${C()}${edField(`lifestyle.${i}.step`, x.step)}<br>${t('nextStep')}${C()}${edField(`lifestyle.${i}.next`, x.next)}</li>`).join('')}</ul>`;
   html += `<h3>${t('s3')}</h3><p>${edField('environment', r.environment)}</p>`;
@@ -496,7 +496,7 @@ function renderReport(app) {
 /* The full story from 《健康观念故事全集》, collapsed. The IBO tells it in their own words; a few stories
    carry claims we never repeat to customers, so those get a warning here and are hidden on the customer link. */
 function storyText(title) {
-  const x = STORIES && STORIES[title]; if (!x) return '';
+  const x = STORIES && STORIES[title]; if (!x || lang !== 'zh') return '';
   const warn = x.caution.length ? `<p class="note red" style="margin:6px 0">${t('storyWarn').replace('{w}', x.caution.join('、'))}</p>` : '';
   return `<details class="book"><summary>${t('storyFull')}${lang === 'zh' ? '（' + t('page').replace('{p}', x.page) + '）' : ' (' + t('page').replace('{p}', x.page) + ')'}</summary>${warn}${x.text.map(p => `<p>${esc(p)}</p>`).join('')}</details>`;
 }
@@ -520,12 +520,12 @@ function plainText() {
   const out = [t('rep'), `${f.basic.name} · ${new Date(cur.created).toLocaleDateString()}`, ''];
   if (r.doctor) out.push(r.doctor, ''); if (r.medNote) out.push(r.medNote, '');
   out.push(r.opening, '');
-  (r.causes || []).forEach(c => out.push(`${c.symptom}：${c.text}`)); out.push('');
-  out.push(t('s1')); (r.stories || []).forEach(s => out.push(`${lang === 'en' && s.titleEn ? s.titleEn + ' (《' + s.title + '》)' : '《' + s.title + '》'} ${t('page').replace('{p}', s.page)}${lang === 'en' ? ': ' : '：'}${s.why}`)); out.push('');
-  out.push(t('s2')); (r.lifestyle || []).forEach(x => out.push(`${x.area}：${t('step')} ${x.step}；${t('nextStep')} ${x.next}`)); out.push('');
+  (r.causes || []).forEach(c => out.push(`${c.symptom}${C()}${c.text}`)); out.push('');
+  out.push(t('s1')); (r.stories || []).forEach(s => out.push(`${lang === 'en' && s.titleEn ? s.titleEn : '《' + s.title + '》'} ${t('page').replace('{p}', s.page)}${lang === 'en' ? ': ' : '：'}${s.why}`)); out.push('');
+  out.push(t('s2')); (r.lifestyle || []).forEach(x => out.push(`${x.area}${C()}${t('step')} ${x.step}${lang === 'zh' ? '；' : '; '}${t('nextStep')} ${x.next}`)); out.push('');
   out.push(t('s3'), r.environment, '');
-  out.push(t('s4')); (r.community || []).forEach(x => out.push(`${x.name}：${x.why}`)); out.push('');
-  out.push(t('s5')); (r.nonmedical || []).forEach(x => out.push(`${x.title}：${x.how}`)); out.push('', r.closing);
+  out.push(t('s4')); (r.community || []).forEach(x => out.push(`${x.name}${C()}${x.why}`)); out.push('');
+  out.push(t('s5')); (r.nonmedical || []).forEach(x => out.push(`${x.title}${C()}${x.how}`)); out.push('', r.closing);
   if (cur.view) out.push('', viewLink());
   return out.filter(x => x !== undefined).join('\n');
 }
