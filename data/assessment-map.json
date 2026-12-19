@@ -1,0 +1,678 @@
+{
+ "_about": "Translates answers between the Health Assessment (intake.html, symptom keys 'Group__Item' with Often/Occasionally) and the Comprehensive Health Assessment (selfcheck.html, the 326 symptom numbers and the 116 habits). Used by the API (api-work/lib/convert.js) so whichever form someone fills, both reports can be written. sym: old key -> 326 numbers; going forward only the FIRST number is ticked, the rest only translate back. hab: old key -> habits as 'group|habit' (exact zh text from data/selfcheck/form.json). back: a 326 number that more than one old key claims, and which old key it goes back to. An old key with neither goes into the notes as text, so nothing is lost.",
+ "sym": {
+  "Lifestyle Habits__Feel a lot of pressure from work/life": [],
+  "Lifestyle Habits__Often stay up late": [],
+  "Lifestyle Habits__Spend excessive time online or prolonged sitting": [],
+  "Lifestyle Habits__Hard to get out of bed, sleep-deprived": [],
+  "Lifestyle Habits__Crave sweets or salty snacks": [],
+  "Lifestyle Habits__Prefer cold food and drinks": [],
+  "Lifestyle Habits__Engage in binge eating or overeating": [
+   162
+  ],
+  "Lifestyle Habits__Go a whole day without getting outside": [],
+  "Energy and Body__Tired all the time": [
+   221
+  ],
+  "Energy and Body__Afternoon energy crash": [
+   5,
+   18
+  ],
+  "Energy and Body__Sleepy during the day": [
+   5
+  ],
+  "Energy and Body__Always feel cold": [
+   178,
+   15,
+   209,
+   212
+  ],
+  "Energy and Body__Sweat easily": [
+   251,
+   252
+  ],
+  "Energy and Body__Always thirsty or dry mouth": [
+   85
+  ],
+  "Energy and Body__Hard to lose weight": [
+   166
+  ],
+  "Energy and Body__Belly fat": [
+   167
+  ],
+  "Digestion__Unexplained weight change": [
+   246,
+   247
+  ],
+  "Sleep and Mood__Hard to fall asleep": [
+   7
+  ],
+  "Sleep and Mood__Vivid dreams": [
+   8
+  ],
+  "Sleep and Mood__Wake up during the night": [
+   6
+  ],
+  "Sleep and Mood__Restless sleep": [
+   6
+  ],
+  "Sleep and Mood__Feel anxious or nervous": [],
+  "Sleep and Mood__Often feel down or sad": [
+   148,
+   147
+  ],
+  "Sleep and Mood__Irritable, or emotions feel out of control": [
+   143,
+   142,
+   141
+  ],
+  "Head and Nerves__Often have headaches": [
+   1,
+   9
+  ],
+  "Head and Nerves__Feel dizzy": [
+   2
+  ],
+  "Head and Nerves__Hard to focus, forgetful, or foggy": [
+   10,
+   17,
+   16
+  ],
+  "Head and Nerves__Ears ringing": [
+   68,
+   4
+  ],
+  "Head and Nerves__Trouble hearing": [
+   70,
+   69
+  ],
+  "Head and Nerves__Get car sick or motion sickness easily": [
+   13,
+   14
+  ],
+  "Head and Nerves__Bump into things, drop things, or hurt yourself without meaning to": [
+   222
+  ],
+  "Eyes__Dry, sore, or gritty eyes": [
+   42,
+   37,
+   55,
+   39
+  ],
+  "Eyes__Eyes sensitive to light, tear easily": [
+   40,
+   41
+  ],
+  "Eyes__Poor night vision": [
+   54
+  ],
+  "Eyes__Blurry vision": [
+   52,
+   43
+  ],
+  "Eyes__Dark circles or puffy eyelids": [
+   46,
+   50
+  ],
+  "Eyes__Eye infections easily": [
+   45,
+   44,
+   36
+  ],
+  "Immunity and Respiratory__Catch colds often": [
+   72
+  ],
+  "Immunity and Respiratory__Cough easily": [
+   118,
+   120
+  ],
+  "Immunity and Respiratory__Runny nose, sneezing, or nasal allergies": [
+   77,
+   79,
+   81,
+   76,
+   75
+  ],
+  "Immunity and Respiratory__Sore throat": [
+   108,
+   107,
+   106
+  ],
+  "Immunity and Respiratory__Nosebleeds easily": [
+   78
+  ],
+  "Immunity and Respiratory__Wheezing or asthma": [
+   119,
+   146
+  ],
+  "Immunity and Respiratory__Infections are frequent or slow to clear": [
+   73,
+   74
+  ],
+  "Reproductive and Urinary__Urinate often or urgently": [
+   249,
+   250
+  ],
+  "Reproductive and Urinary__Dark or cloudy urine": [
+   263,
+   264,
+   262
+  ],
+  "Reproductive and Urinary__Urinary tract infection, painful urination": [
+   257,
+   266,
+   265
+  ],
+  "Reproductive and Urinary__Low sex drive or sexual problems": [
+   254
+  ],
+  "Reproductive and Urinary__Kidney, gall or bladder stones": [
+   191,
+   192,
+   193,
+   267
+  ],
+  "Reproductive and Urinary__Gout or high uric acid": [],
+  "Mouth and Teeth__Bad breath": [
+   86
+  ],
+  "Mouth and Teeth__Bitter taste": [
+   84
+  ],
+  "Mouth and Teeth__Mouth sores": [
+   93,
+   92
+  ],
+  "Mouth and Teeth__Bleed easily when brushing teeth": [
+   112,
+   113
+  ],
+  "Mouth and Teeth__Toothache, loose teeth, or frequent cavities": [
+   114,
+   111,
+   116
+  ],
+  "Mouth and Teeth__Thick coating on the tongue": [
+   94,
+   96,
+   95
+  ],
+  "Skin and Hair__Hair falling out easily": [
+   21,
+   19
+  ],
+  "Skin and Hair__Dry, dull, or yellowish hair": [
+   20
+  ],
+  "Skin and Hair__Dandruff or itchy scalp": [],
+  "Skin and Hair__A lot of grey hair": [
+   22
+  ],
+  "Skin and Hair__Acne on the face": [
+   30,
+   31
+  ],
+  "Skin and Hair__Dark spots or pigmentation on the face": [
+   32
+  ],
+  "Skin and Hair__Red blood vessels showing on the face": [
+   26
+  ],
+  "Skin and Hair__Skin allergies or itching": [
+   230,
+   240,
+   241
+  ],
+  "Skin and Hair__Dry skin": [
+   232
+  ],
+  "Skin and Hair__Skin grows small lumps easily": [
+   198,
+   197
+  ],
+  "Skin and Hair__Bruise easily": [
+   225
+  ],
+  "Skin and Hair__Brittle or ridged nails": [
+   183,
+   186
+  ],
+  "Skin and Hair__Nail fungus or athlete's foot": [
+   224
+  ],
+  "Circulation__Chest tightness, hard to breathe": [
+   138,
+   145
+  ],
+  "Circulation__Heart beating fast or irregular": [
+   134,
+   136,
+   137
+  ],
+  "Circulation__Leg weakness": [
+   221
+  ],
+  "Circulation__Varicose veins": [
+   218
+  ],
+  "Circulation__Pale or anemic": [
+   129,
+   28
+  ],
+  "Bones, Joints and Muscles__Cold or clammy hands and feet": [
+   178,
+   180
+  ],
+  "Bones, Joints and Muscles__Back or spine pain and stiffness": [
+   213,
+   216,
+   217
+  ],
+  "Bones, Joints and Muscles__Neck stiffness or neck pain": [
+   204,
+   211,
+   203,
+   205
+  ],
+  "Bones, Joints and Muscles__Joint pain": [
+   201,
+   202
+  ],
+  "Bones, Joints and Muscles__Muscle cramps": [
+   181
+  ],
+  "Bones, Joints and Muscles__Numbness or tingling in limbs": [
+   172,
+   206
+  ],
+  "Bones, Joints and Muscles__Swelling in limbs": [
+   179,
+   200
+  ],
+  "Bones, Joints and Muscles__Cold feeling in lower back": [
+   214
+  ],
+  "Digestion__Bloating, burping, or a heavy feeling after eating": [
+   151,
+   163,
+   153,
+   155
+  ],
+  "Digestion__Stomach pain or discomfort after eating": [
+   149
+  ],
+  "Digestion__Acid reflux or heartburn": [
+   150
+  ],
+  "Digestion__Nausea or feel like throwing up": [
+   154,
+   157
+  ],
+  "Digestion__Poor appetite": [
+   158,
+   161
+  ],
+  "Digestion__Fart a lot": [
+   164,
+   165
+  ],
+  "Digestion__Often have diarrhea": [
+   169,
+   170
+  ],
+  "Digestion__Constipation": [
+   171
+  ],
+  "Menstrual Health__Period pain": [
+   293
+  ],
+  "Menstrual Health__Abnormal discharge": [
+   305,
+   307,
+   308,
+   309,
+   310
+  ],
+  "Menstrual Health__Gynecological infections": [
+   311,
+   312,
+   320
+  ],
+  "Menstrual Health__Breast tenderness or lumps": [
+   279,
+   295
+  ],
+  "Around Menopause__Hot flushes or night sweats": [
+   253
+  ],
+  "Around Menopause__Periods have become irregular or stopped": [
+   287,
+   288,
+   325
+  ],
+  "Around Menopause__Sleep has changed noticeably in the last two years": [],
+  "Prostate and Urinary__Getting up more than once a night to urinate": [
+   248
+  ],
+  "Prostate and Urinary__Weak or interrupted urine stream": [
+   259,
+   260,
+   255
+  ],
+  "Strength and Balance__Feel unsteady on your feet, or have had a fall": [
+   222,
+   223
+  ],
+  "Strength and Balance__Grip has weakened, or lids and jars have got harder": []
+ },
+ "hab": {
+  "Lifestyle Habits__Feel a lot of pressure from work/life": [
+   "情绪|压力大/精神紧张"
+  ],
+  "Lifestyle Habits__Often stay up late": [
+   "睡觉|晚上过11点睡觉"
+  ],
+  "Lifestyle Habits__Spend excessive time online or prolonged sitting": [
+   "运动|久站/久坐/伏案工作",
+   "生活|低头玩手机/用电脑多"
+  ],
+  "Lifestyle Habits__Hard to get out of bed, sleep-deprived": [
+   "睡觉|睡眠不足7-8小时"
+  ],
+  "Lifestyle Habits__Crave sweets or salty snacks": [
+   "饮食|喜欢吃方便面类/甜食",
+   "饮食|偏辣/偏咸（口味重）"
+  ],
+  "Lifestyle Habits__Prefer cold food and drinks": [
+   "饮食|吃雪糕/冷冻甜品/饮料"
+  ],
+  "Lifestyle Habits__Engage in binge eating or overeating": [
+   "饮食|吃饭过饱/过急/过快/过少"
+  ],
+  "Lifestyle Habits__Go a whole day without getting outside": [
+   "寒湿|很少晒太阳/长期空调房"
+  ],
+  "Sleep and Mood__Feel anxious or nervous": [
+   "情绪|害怕/惊慌/恐惧/惊恐"
+  ],
+  "Sleep and Mood__Often feel down or sad": [
+   "情绪|忧虑/哀愁/忧郁/抑郁"
+  ],
+  "Sleep and Mood__Irritable, or emotions feel out of control": [
+   "情绪|经常生气/爱发脾气"
+  ]
+ },
+ "back": {
+  "5": "Energy and Body__Sleepy during the day",
+  "6": "Sleep and Mood__Wake up during the night",
+  "178": "Bones, Joints and Muscles__Cold or clammy hands and feet",
+  "221": "Circulation__Leg weakness",
+  "222": "Strength and Balance__Feel unsteady on your feet, or have had a fall"
+ },
+ "_answers": "Single answers on the Health Assessment and the habit or symptom each one becomes on the Comprehensive form, and back.",
+ "answers": [
+  {
+   "field": "breakfastFreq",
+   "values": [
+    "Rarely",
+    "Never"
+   ],
+   "hab": "饮食|经常不吃早餐",
+   "backValue": "Rarely"
+  },
+  {
+   "field": "water",
+   "values": [
+    "Less than 1L"
+   ],
+   "hab": "饮食|不喝水/很少喝水/喝凉水",
+   "backValue": "Less than 1L"
+  },
+  {
+   "field": "bedtime",
+   "values": [
+    "11 PM–midnight",
+    "After midnight"
+   ],
+   "hab": "睡觉|晚上过11点睡觉",
+   "backValue": "11 PM–midnight"
+  },
+  {
+   "field": "smoking",
+   "values": [
+    "Daily",
+    "Sometimes",
+    "Yes"
+   ],
+   "hab": "生活|抽烟每天超10根/吸二手烟",
+   "backValue": "Daily"
+  },
+  {
+   "field": "dietFrequency.d-veg",
+   "values": [
+    "Rarely",
+    "Never"
+   ],
+   "hab": "饮食|很少吃蔬菜/素食者",
+   "backValue": "Rarely"
+  },
+  {
+   "field": "dietFrequency.d-wholegrain",
+   "values": [
+    "Rarely",
+    "Never"
+   ],
+   "hab": "饮食|很少吃五谷杂粮",
+   "backValue": "Rarely"
+  },
+  {
+   "field": "dietFrequency.d-processed",
+   "values": [
+    "Most days"
+   ],
+   "hab": "饮食|常外面吃饭/点外卖",
+   "backValue": "Most days"
+  },
+  {
+   "field": "dietFrequency.d-sugarydrink",
+   "values": [
+    "Most days"
+   ],
+   "hab": "饮食|吃雪糕/冷冻甜品/饮料",
+   "backValue": "Most days"
+  },
+  {
+   "field": "dietFrequency.d-alcohol",
+   "values": [
+    "Most days",
+    "Few weekly"
+   ],
+   "hab": "饮食|常喝酒/酗酒/喝冰啤酒",
+   "backValue": "Most days"
+  },
+  {
+   "field": "bowelFreq",
+   "values": [
+    "Less than twice a week",
+    "2-3 times a week"
+   ],
+   "sym": [
+    171
+   ],
+   "backValue": "Less than twice a week"
+  },
+  {
+   "field": "heavyFlow",
+   "values": [
+    "Yes"
+   ],
+   "sym": [
+    284
+   ],
+   "backValue": "Yes"
+  },
+  {
+   "field": "pmsMoodSwings",
+   "values": [
+    "Yes"
+   ],
+   "sym": [
+    294
+   ],
+   "backValue": "Yes"
+  },
+  {
+   "field": "menstrualPain",
+   "values": [
+    "Moderate",
+    "Severe"
+   ],
+   "sym": [
+    293
+   ],
+   "backValue": "Moderate"
+  },
+  {
+   "field": "cycleRegular",
+   "values": [
+    "Irregular"
+   ],
+   "sym": [
+    287,
+    288
+   ],
+   "backValue": "Irregular"
+  }
+ ],
+ "_areas": "Health Assessment priority areas and, in order, the symptoms that stand for each. Going forward: each ranked priority becomes the first symptom in its list they reported. Going back: a symptom's area is the first list it appears in.",
+ "areas": {
+  "energy": [
+   "Energy and Body__Tired all the time",
+   "Energy and Body__Afternoon energy crash",
+   "Energy and Body__Sleepy during the day",
+   "Energy and Body__Always feel cold",
+   "Circulation__Leg weakness",
+   "Energy and Body__Sweat easily"
+  ],
+  "sleep": [
+   "Sleep and Mood__Hard to fall asleep",
+   "Sleep and Mood__Wake up during the night",
+   "Sleep and Mood__Restless sleep",
+   "Sleep and Mood__Vivid dreams",
+   "Energy and Body__Sleepy during the day",
+   "Sleep and Mood__Irritable, or emotions feel out of control",
+   "Sleep and Mood__Often feel down or sad"
+  ],
+  "focus": [
+   "Head and Nerves__Hard to focus, forgetful, or foggy",
+   "Head and Nerves__Feel dizzy",
+   "Head and Nerves__Often have headaches",
+   "Head and Nerves__Ears ringing",
+   "Head and Nerves__Trouble hearing",
+   "Head and Nerves__Get car sick or motion sickness easily",
+   "Head and Nerves__Bump into things, drop things, or hurt yourself without meaning to"
+  ],
+  "eyes": [
+   "Eyes__Dry, sore, or gritty eyes",
+   "Eyes__Blurry vision",
+   "Eyes__Poor night vision",
+   "Eyes__Eyes sensitive to light, tear easily",
+   "Eyes__Eye infections easily",
+   "Eyes__Dark circles or puffy eyelids"
+  ],
+  "immunity": [
+   "Immunity and Respiratory__Catch colds often",
+   "Immunity and Respiratory__Infections are frequent or slow to clear",
+   "Immunity and Respiratory__Runny nose, sneezing, or nasal allergies",
+   "Immunity and Respiratory__Cough easily",
+   "Immunity and Respiratory__Sore throat",
+   "Immunity and Respiratory__Wheezing or asthma",
+   "Immunity and Respiratory__Nosebleeds easily",
+   "Skin and Hair__Skin allergies or itching"
+  ],
+  "hormones": [
+   "Menstrual Health__Period pain",
+   "Around Menopause__Periods have become irregular or stopped",
+   "Around Menopause__Hot flushes or night sweats",
+   "Menstrual Health__Breast tenderness or lumps",
+   "Menstrual Health__Abnormal discharge",
+   "Menstrual Health__Gynecological infections",
+   "Reproductive and Urinary__Low sex drive or sexual problems",
+   "Reproductive and Urinary__Urinate often or urgently",
+   "Reproductive and Urinary__Dark or cloudy urine",
+   "Reproductive and Urinary__Urinary tract infection, painful urination",
+   "Reproductive and Urinary__Kidney, gall or bladder stones",
+   "Prostate and Urinary__Getting up more than once a night to urinate",
+   "Prostate and Urinary__Weak or interrupted urine stream"
+  ],
+  "digestion": [
+   "Digestion__Bloating, burping, or a heavy feeling after eating",
+   "Digestion__Constipation",
+   "Digestion__Stomach pain or discomfort after eating",
+   "Digestion__Acid reflux or heartburn",
+   "Digestion__Often have diarrhea",
+   "Digestion__Fart a lot",
+   "Digestion__Nausea or feel like throwing up",
+   "Digestion__Poor appetite",
+   "Mouth and Teeth__Bad breath",
+   "Mouth and Teeth__Bitter taste",
+   "Mouth and Teeth__Thick coating on the tongue",
+   "Mouth and Teeth__Mouth sores"
+  ],
+  "skin": [
+   "Skin and Hair__Acne on the face",
+   "Skin and Hair__Dark spots or pigmentation on the face",
+   "Skin and Hair__Dry skin",
+   "Skin and Hair__Skin allergies or itching",
+   "Skin and Hair__Red blood vessels showing on the face",
+   "Skin and Hair__Skin grows small lumps easily",
+   "Skin and Hair__Bruise easily",
+   "Eyes__Dark circles or puffy eyelids"
+  ],
+  "hair": [
+   "Skin and Hair__Hair falling out easily",
+   "Skin and Hair__Dry, dull, or yellowish hair",
+   "Skin and Hair__A lot of grey hair",
+   "Skin and Hair__Brittle or ridged nails",
+   "Skin and Hair__Nail fungus or athlete's foot"
+  ],
+  "heart": [
+   "Circulation__Chest tightness, hard to breathe",
+   "Circulation__Heart beating fast or irregular",
+   "Circulation__Pale or anemic",
+   "Circulation__Varicose veins",
+   "Bones, Joints and Muscles__Cold or clammy hands and feet"
+  ],
+  "joints": [
+   "Bones, Joints and Muscles__Back or spine pain and stiffness",
+   "Bones, Joints and Muscles__Neck stiffness or neck pain",
+   "Bones, Joints and Muscles__Joint pain",
+   "Bones, Joints and Muscles__Muscle cramps",
+   "Bones, Joints and Muscles__Numbness or tingling in limbs",
+   "Bones, Joints and Muscles__Swelling in limbs",
+   "Bones, Joints and Muscles__Cold feeling in lower back",
+   "Strength and Balance__Feel unsteady on your feet, or have had a fall"
+  ],
+  "weight": [
+   "Energy and Body__Hard to lose weight",
+   "Energy and Body__Belly fat",
+   "Digestion__Unexplained weight change",
+   "Lifestyle Habits__Engage in binge eating or overeating"
+  ],
+  "bloodsugar": [
+   "Energy and Body__Always thirsty or dry mouth",
+   "Energy and Body__Afternoon energy crash",
+   "Energy and Body__Belly fat"
+  ]
+ },
+ "diagnoses": {
+  "High blood pressure": "高血压",
+  "Type 2 diabetes": "糖尿病",
+  "Heart disease": "冠心病"
+ },
+ "meds": {
+  "降压药": "Blood pressure medicine",
+  "降糖药": "Blood sugar medicine",
+  "心脑血管病药物": "Heart or stroke medicine"
+ }
+}

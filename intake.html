@@ -21,11 +21,11 @@
   .site-header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px}
   .site-logo{font-family:'Caveat',cursive;font-size:22px;font-weight:600}
   .hdr-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
-  /* Signed-in IBOs switch between the customer form and the on-the-spot self-check (selfcheck.html). */
+  /* Switch between the two assessments (this page and selfcheck.html). Shown to everyone. */
   .seg{display:inline-flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:2px}
   .seg a{color:rgba(255,255,255,.78);font-size:12px;font-weight:600;padding:5px 12px;border-radius:16px;text-decoration:none;white-space:nowrap}
   .seg a.on{background:#fff;color:var(--navy)}
-  @media(max-width:640px){.site-header:has(.seg:not([hidden])){flex-wrap:wrap;row-gap:8px}.seg{order:3;flex:1 0 100%;justify-content:center}.seg a{flex:1;text-align:center}}
+  @media(max-width:640px){.site-header:has(.seg:not([hidden])){flex-wrap:wrap;row-gap:8px}.seg{order:3;flex:1 0 100%;justify-content:center}.seg a{flex:1;text-align:center;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center}}
   .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.88);font-size:12px;font-weight:600;padding:6px 11px;border-radius:18px;cursor:pointer;white-space:nowrap;text-decoration:none}
   .pill:hover{background:rgba(255,255,255,.2)}
   .caret{width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid currentColor;opacity:.65}
@@ -175,8 +175,8 @@
 <body>
 
 <header class="site-header">
-  <span class="site-logo">Health Assessment</span>
-  <span class="seg" id="modeSeg" hidden><a class="on" href="intake.html" id="segA">Customer form</a><a href="selfcheck.html" id="segB">Self-check · IBO</a></span>
+  <!-- The two assessments share one set of answers: whichever one is filled, both reports are made. -->
+  <span class="seg" id="modeSeg"><a class="on" href="intake.html" id="segA">Health Assessment</a><a href="selfcheck.html" id="segB">Comprehensive Health Assessment</a></span>
   <div class="hdr-tools">
     <a class="pill" id="reportsBubble" href="admin.html" hidden>All reports</a>
     <div class="lang-wrap">
@@ -893,10 +893,12 @@ function adminChrome(){
   $('reportsBubble').hidden = !on;
   $('reportsBubble').textContent = AdminSession.t('all');
   $('adminDots').textContent = on ? AdminSession.t('admin') : '···';
-  $('modeSeg').hidden = !on;
-  const zh = (document.documentElement.lang || '').startsWith('zh');
-  $('segA').textContent = zh ? '顾客问卷' : 'Customer form';
-  $('segB').textContent = zh ? '身体自检 · IBO' : 'Self-check · IBO';
+  const SEG = { zh: ['健康评估', '全面健康评估'], es: ['Evaluación de salud', 'Evaluación de salud completa'], hi: ['स्वास्थ्य आकलन', 'विस्तृत स्वास्थ्य आकलन'] };
+  const seg = SEG[(document.documentElement.lang || 'en').slice(0, 2)] || ['Health Assessment', 'Comprehensive Health Assessment'];
+  $('segA').textContent = seg[0]; $('segB').textContent = seg[1];
+  // Keeps ?event= and the language when switching (the comprehensive form reads zh or en).
+  const q = new URLSearchParams(location.search); q.set('lang', (document.documentElement.lang || 'en').slice(0, 2) === 'zh' ? 'zh' : 'en');
+  $('segB').href = 'selfcheck.html?' + q.toString();
 }
 $('adminDots').onclick = () => { if (AdminSession.has()) { AdminSession.logout(); adminChrome(); } else AdminSession.login(adminChrome); };
 

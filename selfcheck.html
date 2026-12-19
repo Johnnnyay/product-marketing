@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>身体自检 · Body Self-Check</title>
+<title>全面健康评估 · Comprehensive Health Assessment</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@ button{font:inherit}
 .hdr-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
 .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.88);font-size:12px;font-weight:600;padding:6px 11px;border-radius:18px;cursor:pointer;white-space:nowrap;text-decoration:none}
 .pill:hover{background:rgba(255,255,255,.2)}
-@media(max-width:640px){.site-header{padding:10px 12px;gap:6px}.site-logo{display:none}.seg a{padding:5px 8px}#reportsBubble{display:none !important}.pill{padding:6px 9px}}
+@media(max-width:640px){.site-header{padding:10px 12px;gap:6px;flex-wrap:wrap;row-gap:8px}.seg{order:3;flex:1 0 100%}.seg a{flex:1;text-align:center;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center;padding:5px 8px}#reportsBubble{display:none !important}.pill{padding:6px 9px}}
 .wrap{max-width:980px;margin:0 auto;padding:22px 16px 120px}
 .wrap.narrow{max-width:760px}
 .steps{display:flex;gap:6px;margin-bottom:6px}
@@ -55,7 +55,8 @@ textarea{min-height:70px;resize:vertical}
 .chip .no{opacity:.55;font-size:11px;margin-right:4px}
 /* Name, phone, gender, age: one slim bar above the map, as on intake.html */
 .id-bar{background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:12px 14px;margin-bottom:22px}
-.idg{display:grid;grid-template-columns:1.3fr 1fr auto .55fr 1fr;gap:10px;align-items:center}
+.idg{display:grid;grid-template-columns:1.3fr 1fr auto .55fr 1.3fr;gap:10px;align-items:center}
+.idg input[type=email]{width:100%;border:1.5px solid var(--gray-200);border-radius:9px;padding:9px 11px;font:inherit;font-size:14.5px;color:var(--gray-800)}
 .idg input{padding:9px 11px;font-size:14.5px;border-radius:9px}
 .gchips{display:flex;gap:6px}
 .gchips .chip{padding:8px 14px}
@@ -117,10 +118,11 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
 </head>
 <body>
 <header class="site-header">
-  <span class="site-logo" onclick="go('list')">Health Assessment</span>
-  <span class="seg"><a href="intake.html" id="segA">顾客问卷</a><a class="on" href="selfcheck.html" id="segB">身体自检 · IBO</a></span>
+  <!-- The two assessments share one set of answers: whichever one is filled, both reports are made. -->
+  <span class="seg"><a href="intake.html" id="segA">健康评估</a><a class="on" href="selfcheck.html" id="segB">全面健康评估</a></span>
   <div class="hdr-tools">
     <a class="pill" id="reportsBubble" href="admin.html#selfcheck" hidden>All reports</a>
+    <button class="pill" id="recordsBtn" onclick="go('list')" hidden>Records</button>
     <button class="pill" id="langBtn" onclick="toggleLang()">EN</button>
     <button class="pill" id="adminBtn" onclick="adminClick()">···</button>
   </div>
@@ -129,11 +131,14 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
 <div class="toast" id="toast"></div>
 <script src="admin-session.js"></script>
 <script>
-/* 身体自检 · on-the-spot self-check (the second health flow; the original assessment is assess.html).
-   The IBO goes through the 326-item form and the 116 habits with the customer, then the
-   跟踪反馈表 is drafted at once (api/selfcheck) so the IBO can give advice on the spot.
+/* Comprehensive Health Assessment (全面健康评估): the 326 symptoms, the 116 habits, history and the
+   2-3 to improve. Its sibling is the Health Assessment (intake.html); the header switches between them.
+   The two share one set of answers (api lib/convert.js): whichever one is filled, the API files the
+   other too, so every person has both the health report and the follow-up report (跟踪反馈表).
+   Anyone can fill this in. A customer's submit is stored and its follow-up report is written when an
+   IBO first opens it; an IBO who is signed in gets the report at once, as before.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-12-18.1';
+const VERSION = '2026-12-19.1';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
 let F = null, BOOK = null, STORIES = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
@@ -152,7 +157,7 @@ const addMine = (id) => { const m = mine(); if (!m.includes(id)) { m.unshift(id)
 /* ---------- language ---------- */
 const T = {
   title: ['身体自检', 'Body Self-Check'],
-  new: ['新建自检', 'New self-check'], drafts: ['未完成 / 未同步', 'In progress / not synced'], done: ['已提交', 'Submitted'],
+  new: ['新建一份', 'New assessment'], drafts: ['未完成 / 未同步', 'In progress / not synced'], done: ['已提交', 'Submitted'],
   all: ['显示全部', 'Show all'], onlyMine: ['只看这台设备', 'This device only'], empty: ['还没有记录', 'Nothing yet'],
   basic: ['基本信息', 'Basic information'], basicSub: ['姓名和电话请对方自己输入，同音字不容易写错。体重、血压、职业在第 3 步填。', 'Let the customer type their own name and phone. Weight, blood pressure and job are on step 3.'],
   name: ['姓名', 'Name'], phone: ['电话', 'Phone'], gender: ['性别', 'Gender'], female: ['女', 'Female'], male: ['男', 'Male'],
@@ -204,14 +209,26 @@ const T = {
   lifeLede: ['对应自检表背面的 116 项不良生活习惯，有的就点。', 'The 116 habits on the back of the paper form. Tap what applies.'],
   moreBasic: ['其他信息（可不填）', 'More details (optional)'], maleBreast: ['男士一般不问这一组。', 'Usually skipped for men.'],
   toLife: ['下一步：生活习惯', 'Next: habits'], toDetails: ['下一步：病史', 'Next: history'], symN: ['项症状', 'symptoms'], habN: ['项习惯', 'habits'],
-  segA: ['顾客问卷', 'Customer form'], segB: ['身体自检 · IBO', 'Self-check · IBO'], homeH: ['身体自检', 'Body self-check'],
-  homeLede: ['IBO 陪顾客当场填，填完马上出「身体语言自检跟踪反馈表」。', 'Fill it in with the customer, and the follow-up report is ready on the spot.'],
+  segA: ['健康评估', 'Health Assessment'], segB: ['全面健康评估', 'Comprehensive Health Assessment'], homeH: ['全面健康评估 · 记录', 'Comprehensive assessments'],
+  homeLede: ['IBO 陪顾客当场填，填完马上出「身体语言自检跟踪反馈表」。顾客自己填的，打开时再生成。', 'Fill it in with the customer and the follow-up report is ready on the spot. One a customer filled alone is written when you first open it.'],
+  records: ['记录', 'Records'], email: ['邮箱', 'Email'], emailHint: ['用来查看报告', 'To find your report later'],
+  basicSub_c: ['填完会得到两份报告：健康评估报告，和身体语言自检跟踪反馈表。', 'You get two reports from this: your health report and a follow-up report.'],
+  symLede_c: ['按身体部位一组一组看，平时有的就点。数字是《症状解读326项》的编号。', 'Go through one body area at a time and tap anything that happens to you. The numbers match the 326 Symptoms book.'],
+  topSub_c: ['在你勾选的症状里，选出最困扰你的 2 到 3 项。', 'From what you ticked, pick the 2 or 3 that bother you most.'],
+  thanksH: ['已收到，谢谢你', 'Thank you, we have your answers'],
+  thanksP: ['你的顾问会和你一起看两份报告：健康评估报告和跟踪反馈表。', 'Your consultant will go through both reports with you: your health report and your follow-up report.'],
+  openHealth: ['打开健康评估报告', 'Open my health report'], newOne: ['再填一份', 'Start another'],
+  healthRep: ['健康评估报告', 'Health report'], pending: ['未生成', 'Not written yet'], writeNow: ['生成跟踪反馈表', 'Write the follow-up report'],
+  fromHealth: ['这份是从「健康评估」的答案转过来的，没有问「出现多久、原因、现在怎么缓解」。', 'Filled from their Health Assessment answers. How long, cause and current remedy were not asked.'],
+  ageReq: ['年龄 *', 'Age *'],
   signout: ['退出登录？', 'Sign out?'], storyFull: ['看故事全文', 'Read the full story (Chinese)'],
   storyWarn: ['原文里有「{w}」这类说法，讲给顾客听时不要照念：不能让人觉得可以停药、不用吃药，或者承诺能治好。顾客链接里不会显示这篇原文。', 'The original says things like "{w}". Never repeat that to a customer: nothing that suggests stopping medicine, and no cure promises. The customer link does not show this text.'], flagShort: ['项建议就医', 'see a doctor']
 };
 const t = (k) => (T[k] ? T[k][lang === 'zh' ? 0 : 1] : k);
+/* Customer wording when no IBO is signed in, where a string has one. */
+const tc = (k) => (!AdminSession.has() && T[k + '_c'] ? t(k + '_c') : t(k));
 const C = () => lang === 'zh' ? '：' : ': ';
-function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; LS.set('pv_lang_sc', lang); try { localStorage.setItem('pv_lang', lang); } catch (e) {} render(); }
+function toggleLang() { lang = lang === 'zh' ? 'en' : 'zh'; LS.set('pv_lang_sc', lang); try { localStorage.setItem('pv_lang', lang); localStorage.setItem('intakeLang', lang); } catch (e) {} render(); }
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L2 = (o) => o ? (o[lang] || o.zh) : '';
 function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
@@ -221,7 +238,7 @@ function steps(d) { return [{ k: 'sym' }, { k: 'life' }, { k: 'details' }]; }
 function newDraft() {
   return { clientId: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: new Date().toISOString(),
     ibo: LS.get('sc_ibo', ''), step: 0, status: 'inprog',
-    basic: { name: '', phone: '', gender: '', age: '', height: '', weight: '', bp: '', glucose: '', location: '', occupation: '' },
+    basic: { name: '', phone: '', email: '', gender: '', age: '', height: '', weight: '', bp: '', glucose: '', location: '', occupation: '' },
     symptoms: [], lifestyle: {}, history: { drugAllergy: false, foodAllergy: false, allergyText: '', surgery: false, surgeryText: '', illness: [], illnessOther: '', meds: [], medsOther: '' },
     workEnv: '', selfReport: '', top: [] };
 }
@@ -231,7 +248,7 @@ function go(v, arg) {
   view = v;
   if (v === 'form') state = arg;
   if (v === 'report') { cur = null; editing = false; loadRecord(arg); }
-  history.replaceState(null, '', v === 'report' ? '#r=' + arg : v === 'form' ? '#f=' + arg.clientId : '#');
+  history.replaceState(null, '', location.search + (v === 'report' ? '#r=' + arg : v === 'form' ? '#f=' + arg.clientId : v === 'list' ? '#list' : '#'));
   render(); scrollTo(0, 0);
 }
 function adminClick() { if (AdminSession.has()) { if (confirm(AdminSession.t('out') + '?')) { AdminSession.logout(); render(); } } else AdminSession.login(render); }
@@ -240,18 +257,26 @@ function render() {
   const app = document.getElementById('app');
   document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
   document.getElementById('segA').textContent = t('segA'); document.getElementById('segB').textContent = t('segB');
+  // Keeps ?event= and the language when switching back.
+  const q = new URLSearchParams(location.search); q.delete('lang');
+  document.getElementById('segA').href = 'intake.html' + (q.toString() ? '?' + q : '');
+  document.getElementById('segA').onclick = () => { try { localStorage.setItem('intakeLang', lang); } catch (e) {} };
   const on = AdminSession.has();
   document.getElementById('reportsBubble').hidden = !on;
+  document.getElementById('recordsBtn').hidden = !on || view === 'list';
+  document.getElementById('recordsBtn').textContent = t('records');
   document.getElementById('reportsBubble').textContent = AdminSession.t('all');
   document.getElementById('adminBtn').textContent = on ? AdminSession.t('admin') : '···';
   app.classList.toggle('narrow', !(view === 'form' && state && state.step < 2));
   document.querySelectorAll('.bar').forEach(b => b.remove());
   if (!F) { app.innerHTML = '<div class="spin"></div>'; return; }
+  if (view === 'thanks') return renderThanks(app);
+  if (view === 'form' && state) return renderForm(app);
+  // Records and reports are for IBOs; the form itself is open to anyone.
   if (!AdminSession.has()) {
-    app.innerHTML = `<div class="card"><h2>${t('signin')}</h2><p><button class="btn" onclick="AdminSession.login(render)">${t('signBtn')}</button></p></div>${ver()}`;
+    app.innerHTML = `<div class="card"><h2>${t('signin')}</h2><p><button class="btn" onclick="AdminSession.login(render)">${t('signBtn')}</button> <button class="btn ghost" onclick="startNew()">${t('new')}</button></p></div>${ver()}`;
     return;
   }
-  if (view === 'form' && state) return renderForm(app);
   if (view === 'report') return renderReport(app);
   renderList(app);
 }
@@ -261,6 +286,7 @@ let listCache = null, showAll = false;
 async function renderList(app) {
   const ds = Object.values(drafts()).sort((a, b) => String(b.created).localeCompare(String(a.created)));
   const statusTag = (s) => `<span class="tag ${s === 'sent' ? 'green' : s === 'error' ? 'red' : s === 'queued' || s === 'inprog' ? 'amber' : ''}">${t(s)}</span>`;
+  const healthLink = (i) => i.healthRid ? `<button class="btn small ghost" onclick="event.stopPropagation();AdminSession.openReport('${i.healthRid}')">${t('healthRep')} ↗</button>` : '';
   app.innerHTML = `
     <h1>${t('homeH')}</h1><p class="lede">${t('homeLede')}</p>
     <div class="card"><button class="btn" style="width:100%" onclick="startNew()">＋ ${t('new')}</button>
@@ -282,11 +308,12 @@ async function renderList(app) {
     const el = document.getElementById('srv'); if (!el) return;
     el.innerHTML = listCache.length ? listCache.map(i => `
       <div class="list-item" onclick="go('report','${i.id}')"><div class="grow"><b>${esc(i.name)}</b>
-      <span class="sub">${new Date(i.created).toLocaleString()}${i.ibo ? ' · ' + esc(i.ibo) : ''} · ${i.count} ${t('items')}</span></div>${statusTag(i.status)}</div>`).join('')
+      <span class="sub">${new Date(i.created).toLocaleString()}${i.ibo ? ' · ' + esc(i.ibo) : ''} · ${i.count} ${t('items')}</span></div>${healthLink(i)}${statusTag(i.status)}</div>`).join('')
       : `<p class="sub">${t('empty')}</p>`;
   } catch (e) { const el = document.getElementById('srv'); if (el) el.innerHTML = `<p class="note amber">${t('offline')}</p>`; }
 }
-function startNew() { const d = newDraft(); saveDraft(d); go('form', d); }
+// Saved on the first answer (persist), so opening the page does not leave empty drafts behind.
+function startNew() { go('form', newDraft()); }
 function resume(id) { const d = drafts()[id]; if (!d) return; if (d.status === 'queued') return submitDraft(d); go('form', d); }
 function delDraft(id) { if (confirm(t('confirmDel'))) { dropDraft(id); render(); } }
 
@@ -294,7 +321,8 @@ function delDraft(id) { if (confirm(t('confirmDel'))) { dropDraft(id); render();
 function persist() { state.updated = new Date().toISOString(); saveDraft(state); }
 const PAL = [['#426F4C', '#E6F5E8'], ['#2E715E', '#E2F5EE'], ['#207070', '#E0F5F4'], ['#256E7F', '#E1F4FA'], ['#376989', '#E3F3FE'], ['#4B638E', '#E8F1FF'],
   ['#5E5D8D', '#EEEFFF'], ['#6E5885', '#F4EDFC'], ['#7B5479', '#F9EBF8'], ['#845169', '#FDEAF2'], ['#885157', '#FFEAEC'], ['#885346', '#FEEBE6']];
-const nameOk = () => state && state.basic.name.trim() && state.basic.gender;
+// Name, gender and age: the Health Assessment filed alongside needs all three.
+const nameOk = () => state && state.basic.name.trim() && state.basic.gender && +state.basic.age > 0;
 function okNext() { const b = document.getElementById('nextBtn'); if (b && state.step === 0) b.disabled = !nameOk(); }
 function symCard(g, i) {
   const [c, ct] = PAL[i % PAL.length], male = state.basic.gender === 'M';
@@ -324,10 +352,11 @@ function renderForm(app) {
         ${inp('state.basic.name', B.name, 'text', t('name') + ' *', 'autocomplete="off"')}
         ${inp('state.basic.phone', B.phone, 'tel', t('phone'))}
         <div class="gchips"><button class="chip ${B.gender === 'F' ? 'on' : ''}" onclick="state.basic.gender='F';persist();render()">${t('female')}</button><button class="chip ${B.gender === 'M' ? 'on' : ''}" onclick="state.basic.gender='M';persist();render()">${t('male')}</button></div>
-        ${inp('state.basic.age', B.age, 'number', t('age'), 'inputmode="numeric"')}
-        <input type="text" placeholder="${esc(t('ibo'))}" value="${esc(state.ibo)}" oninput="state.ibo=this.value;LS.set('sc_ibo',this.value);persist()">
-      </div><div class="id-hint">${t('basicSub')}</div></div>
-      <h1>${t('symH')}</h1><p class="lede">${t('symLede')}</p>
+        ${inp('state.basic.age', B.age, 'number', t('ageReq'), 'inputmode="numeric" min="1" max="119"')}
+        ${inp('state.basic.email', B.email || '', 'email', t('email'), 'autocomplete="email"')}
+      </div>${AdminSession.has() ? `<div class="idg" style="margin-top:10px;grid-template-columns:1fr"><input type="text" placeholder="${esc(t('ibo'))}" value="${esc(state.ibo)}" oninput="state.ibo=this.value;LS.set('sc_ibo',this.value);persist()"></div>` : ''}
+      <div class="id-hint">${tc('basicSub')}</div></div>
+      <h1>${t('symH')}</h1><p class="lede">${tc('symLede')}</p>
       <div class="map">${F.groups.map(symCard).join('')}</div>`;
   }
   if (s.k === 'life') {
@@ -336,7 +365,7 @@ function renderForm(app) {
   if (s.k === 'details') {
     const H = state.history, ft = F.footer;
     const cb = (arr, key) => `<button class="chip ${H[arr].includes(key) ? 'on' : ''}" onclick="toggleArr('${arr}','${key}')">${esc(L2(ft[key]) || key)}</button>`;
-    html += `<div class="card"><div class="card-title">${t('top')}</div><p class="note green" style="margin-top:0">${t('topSub')}</p>
+    html += `<div class="card"><div class="card-title">${t('top')}</div><p class="note green" style="margin-top:0">${tc('topSub')}</p>
       <p><b>${t('total')}：${state.symptoms.length}</b></p>`;
     if (!state.symptoms.length) html += `<p class="sub">${t('noTicked')}</p>`;
     else html += `<div class="chips">${state.symptoms.slice().sort((a, b) => a - b).map(n => {
@@ -377,7 +406,7 @@ function renderForm(app) {
   const flags = state.symptoms.filter(n => F.redFlags.includes(n)).length;
   const topOk = !state.symptoms.length || state.top.length >= 1;
   const bar = document.createElement('div'); bar.className = 'bar';
-  bar.innerHTML = `<div class="bar-in">${state.step ? `<button class="btn ghost" onclick="prevStep()">${t('back')}</button>` : `<button class="btn ghost" onclick="go('list')">✕</button>`}
+  bar.innerHTML = `<div class="bar-in">${state.step ? `<button class="btn ghost" onclick="prevStep()">${t('back')}</button>` : (AdminSession.has() ? `<button class="btn ghost" onclick="go('list')">✕</button>` : '')}
     <span class="grow">${t('ticked')} <b>${state.symptoms.length}</b> ${t('symN')}${habits ? ` · ${habits} ${t('habN')}` : ''}${flags ? ` · <span style="color:var(--red)">${flags} ${t('flagShort')}</span>` : ''}</span>
     ${s.k === 'details' ? `<button class="btn" ${topOk ? '' : 'disabled'} onclick="submitDraft(state)">${t('submit')} →</button>`
       : `<button class="btn" id="nextBtn" ${s.k === 'sym' && !nameOk() ? 'disabled' : ''} onclick="nextStep()">${t(s.k === 'sym' ? 'toLife' : 'toDetails')} →</button>`}</div>`;
@@ -399,7 +428,8 @@ function payload(d) {
   F.lifestyle.forEach(g => { const sel = d.lifestyle[g.zh] || []; if (sel.length) lifestyle[g.zh] = sel.map(j => g.items[j].zh); });
   return { clientId: d.clientId, ibo: d.ibo, lang, created: d.created, basic: d.basic, symptoms: d.symptoms.slice().sort((a, b) => a - b),
     lifestyle, history: d.history, workEnv: d.workEnv, selfReport: d.selfReport, occupation: d.basic.occupation,
-    top: d.top.map(x => ({ n: x.n, name: F.symptoms[x.n].zh, howLong: x.howLong, cause: x.cause, remedy: x.remedy })), labels };
+    top: d.top.map(x => ({ n: x.n, name: F.symptoms[x.n].zh, howLong: x.howLong, cause: x.cause, remedy: x.remedy })), labels,
+    event: new URLSearchParams(location.search).get('event') || null };
 }
 async function submitDraft(d) {
   d.status = 'queued'; saveDraft(d); view = 'making';
@@ -409,11 +439,11 @@ async function submitDraft(d) {
   try {
     const r = await fetch(API + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()),
       body: JSON.stringify({ action: 'submit', form: payload(d) }) });
-    if (r.status === 401) { AdminSession.logout(); view = 'list'; return render(); }
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
     addMine(j.id); dropDraft(d.clientId); listCache = null;
-    go('report', j.id);
+    if (AdminSession.has() && j.status !== 'pending') return go('report', j.id);
+    thanks = { name: d.basic.name, reportUrl: j.reportUrl || '' }; go('thanks');
   } catch (e) {
     if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(e.message)) {
       app.innerHTML = `<div class="card"><p class="note amber">${t('offline')}</p><button class="btn" onclick="go('list')">OK</button></div>`;
@@ -423,7 +453,7 @@ async function submitDraft(d) {
   }
 }
 async function flushQueue() {
-  if (!navigator.onLine || !AdminSession.has()) return;
+  if (!navigator.onLine) return;
   for (const d of Object.values(drafts()).filter(x => x.status === 'queued')) {
     try {
       const r = await fetch(API + '/api/selfcheck', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, AdminSession.headers()),
@@ -434,6 +464,14 @@ async function flushQueue() {
   if (view === 'list') render();
 }
 addEventListener('online', flushQueue);
+
+/* ---------- thank-you, for a customer who filled it in alone ---------- */
+let thanks = null;
+function renderThanks(app) {
+  app.innerHTML = `<div class="card" style="text-align:center;padding:34px 22px"><h2>${t('thanksH')}</h2><p class="sub" style="max-width:460px;margin:8px auto 18px">${t('thanksP')}</p>
+    ${thanks && thanks.reportUrl ? `<p><a class="btn" href="${esc(thanks.reportUrl)}${lang === 'zh' ? '&lang=zh' : ''}" target="_blank" rel="noopener">${t('openHealth')}</a></p>` : ''}
+    <p><button class="btn ghost" onclick="startNew()">${t('newOne')}</button></p></div>${ver()}`;
+}
 
 /* ---------- the report ---------- */
 async function loadRecord(id) {
@@ -453,13 +491,22 @@ function renderReport(app) {
   if (cur.error && !cur.form) { app.innerHTML = `<div class="card note red">${esc(cur.error)}</div>`; return; }
   const f = cur.form, b = f.basic || {}, r = R();
   const status = `<span class="tag ${cur.status === 'sent' ? 'green' : cur.status === 'error' ? 'red' : ''}">${t(cur.status)}</span>`;
-  let html = `<div class="card rep ${editing ? 'editing' : ''}"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">${t('rep')}</h2>${status}</div>
+  const twin = cur.healthRid ? `<button class="btn small ghost" onclick="AdminSession.openReport('${cur.healthRid}')">${t('healthRep')} ↗</button>` : '';
+  let html = `<div class="card rep ${editing ? 'editing' : ''}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1">${t('rep')}</h2>${twin}${status}</div>
+    ${cur.from === 'health' ? `<p class="note green">${t('fromHealth')}</p>` : ''}
     <div class="kv"><span>${t('date')}</span><span>${new Date(cur.created).toLocaleDateString()}</span>
     <span>${t('name')}</span><span>${esc(b.name)} · ${b.gender === 'M' ? t('male') : b.gender === 'F' ? t('female') : ''} ${b.age ? '· ' + esc(b.age) : ''}</span>
     ${b.weight || b.bp || b.glucose ? `<span>${t('weight')} / ${t('bp').split('（')[0].split(' (')[0]} / ${t('glucose').split('（')[0].split(' (')[0]}</span><span>${esc(b.weight || '—')} / ${esc(b.bp || '—')} / ${esc(b.glucose || '—')}</span>` : ''}
     <span>${t('hist')}</span><span>${esc([f.history.surgery ? f.history.surgeryText || t('surgery') : '', (f.history.illness || []).join(lang === 'zh' ? '、' : ', '), f.history.illnessOther].filter(Boolean).join(lang === 'zh' ? '；' : '; ') || '—')}</span>
     <span>${t('total')}</span><span>${(f.symptoms || []).length}</span>
     <span>${t('whoTop')}</span><span>${(f.top || []).map(x => esc(L2(F.symptoms[x.n])) + (x.howLong ? (lang === 'zh' ? `（${esc(x.howLong)}）` : ` (${esc(x.howLong)})`) : '')).join(lang === 'zh' ? '；' : '; ') || '—'}</span></div>`;
+  // Not written yet (a customer filled it in alone, or it came from the Health Assessment): write it now.
+  if (cur.status === 'pending' && !r) {
+    html += `<button class="btn" onclick="regen()">${t('writeNow')}</button></div>${ver()}`;
+    app.innerHTML = html;
+    if (!cur.autoTried) { cur.autoTried = true; regen(); }
+    return;
+  }
   if (cur.status === 'error' || !r) {
     html += `<p class="note red">${t('failed')}${esc(cur.error || '')}</p><button class="btn" onclick="regen()">${t('regen')}</button></div>${ver()}`;
     app.innerHTML = html; return;
@@ -544,13 +591,21 @@ addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(
 
 /* ---------- start ---------- */
 (async function () {
-  lang = LS.get('pv_lang_sc', null) || ((() => { try { return localStorage.getItem('pv_lang'); } catch (e) { return null; } })() === 'en' ? 'en' : 'zh');
+  // The language follows the Health Assessment's when coming from there (zh or en; other languages read English).
+  const ql = new URLSearchParams(location.search).get('lang');
+  const il = ql || (() => { try { return localStorage.getItem('intakeLang'); } catch (e) { return null; } })();
+  lang = il ? (il.startsWith('zh') ? 'zh' : 'en') : (LS.get('pv_lang_sc', null) || ((() => { try { return localStorage.getItem('pv_lang'); } catch (e) { return null; } })() === 'en' ? 'en' : 'zh'));
   try { F = await (await fetch('data/selfcheck/form.json?v=' + VERSION)).json(); LS.set('sc_form', F); }
   catch (e) { F = LS.get('sc_form', null); }   // offline at a venue: the copy from the last visit
   const h = location.hash;
   if (h.startsWith('#r=')) go('report', h.slice(3));
   else if (h.startsWith('#f=') && drafts()[h.slice(3)]) go('form', drafts()[h.slice(3)]);
-  else render();
+  else if (h === '#list' && AdminSession.has()) go('list');
+  else {
+    // Opens straight into the form, like the Health Assessment: the newest unfinished one, or a new one.
+    const open = Object.values(drafts()).filter(d => d.status === 'inprog').sort((a, b) => String(b.updated || b.created).localeCompare(String(a.updated || a.created)))[0];
+    if (open) go('form', open); else startNew();
+  }
   flushQueue();
 })();
 </script>
