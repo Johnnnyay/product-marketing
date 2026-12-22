@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>全面健康评估 · Comprehensive Health Assessment</title>
+<title>Comprehensive Health Assessment</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -138,10 +138,10 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
    Anyone can fill this in. A customer's submit is stored and its follow-up report is written when an
    IBO first opens it; an IBO who is signed in gets the report at once, as before.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-12-19.1';
+const VERSION = '2026-12-21.1';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
-let F = null, BOOK = null, STORIES = null, lang = 'zh', state = null, view = 'list', cur = null, editing = false;
+let F = null, BOOK = null, STORIES = null, lang = 'en', state = null, view = 'list', cur = null, editing = false;
 
 /* ---------- storage (every access guarded: private mode can throw) ---------- */
 const LS = {
@@ -591,10 +591,10 @@ addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(
 
 /* ---------- start ---------- */
 (async function () {
-  // The language follows the Health Assessment's when coming from there (zh or en; other languages read English).
+  // English unless this reader picked 中文 here or on the Health Assessment, or the link says ?lang=zh (Johnny, 2026-12-21: every site opens in English).
   const ql = new URLSearchParams(location.search).get('lang');
   const il = ql || (() => { try { return localStorage.getItem('intakeLang'); } catch (e) { return null; } })();
-  lang = il ? (il.startsWith('zh') ? 'zh' : 'en') : (LS.get('pv_lang_sc', null) || ((() => { try { return localStorage.getItem('pv_lang'); } catch (e) { return null; } })() === 'en' ? 'en' : 'zh'));
+  lang = il ? (il.startsWith('zh') ? 'zh' : 'en') : (LS.get('pv_lang_sc', null) || ((() => { try { return localStorage.getItem('pv_lang'); } catch (e) { return null; } })() === 'zh' ? 'zh' : 'en'));
   try { F = await (await fetch('data/selfcheck/form.json?v=' + VERSION)).json(); LS.set('sc_form', F); }
   catch (e) { F = LS.get('sc_form', null); }   // offline at a venue: the copy from the last visit
   const h = location.hash;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,7 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
 /* Customer view of a sent 跟踪反馈表. Reads only the customer fields from the API (no IBO note, no products). */
 const API = 'https://health-intake-api.vercel.app';
 const qs = new URLSearchParams(location.search);
-let lang = qs.get('lang') === 'en' ? 'en' : 'zh', D = null, err = '', STORIES = null;
+let lang = /^zh/i.test(qs.get('lang') || '') ? 'zh' : 'en', D = null, err = '', STORIES = null;
 const T = { title: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow-up Report'], count: ['症状合计', 'Symptoms in total'],
   top: ['最希望改善', 'Most want to improve'], causes: ['可能的原因', 'What may be behind it'],
   s1: ['一、健康观念故事', '1. Health stories'], s2: ['二、生活习惯的梳理', '2. Your daily habits'], s3: ['三、生活和工作环境', '3. Life and work environment'],

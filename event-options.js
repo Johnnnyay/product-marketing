@@ -11,7 +11,6 @@
   function current() {
     var c = '';
     try { c = localStorage.getItem('intakeLang') || ''; } catch (e) {}
-    if (!c) c = (navigator.language || '').slice(0, 2);
     return c === 'zh' ? 1 : 0;
   }
 
