@@ -138,7 +138,7 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
    Anyone can fill this in. A customer's submit is stored and its follow-up report is written by the
    server right after (it is not sent to them); an IBO who is signed in gets the report at once.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-12-23.2';
+const VERSION = '2026-12-23.3';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
 let F = null, BOOK = null, STORIES = null, lang = 'en', state = null, view = 'list', cur = null, editing = false;
@@ -186,8 +186,8 @@ const T = {
   maleSkip: ['男士已自动跳过月经与妇科这一组。', 'The menstrual and gynecological group is skipped for men.'],
   showGroup: ['仍然显示这一组', 'Show this group anyway'],
   rep: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow-up Report'],
-  s1: ['一、健康观念故事', '1. Health stories'], s2: ['二、生活习惯的梳理', '2. Your daily habits'], s3: ['三、生活和工作环境', '3. Life and work environment'],
-  s4: ['四、推荐进入社群学习', '4. A group to keep you on track'], s5: ['五、非医疗的方法', '5. Non-medical methods'],
+  s1: ['健康观念故事', 'Health stories'], s2: ['生活习惯的梳理', 'Your daily habits'], s3: ['生活和工作环境', 'Life and work environment'],
+  s4: ['推荐进入社群学习', 'A group to keep you on track'], s5: ['非医疗的方法', 'Non-medical methods'],
   causes: ['可能的原因', 'What may be behind it'], page: ['书第 {p} 页', 'book page {p}'],
   now: ['现在', 'Now'], step: ['这周先做', 'This week'], nextStep: ['做到之后', 'Then'],
   iboNote: ['IBO 备注（顾客看不到）', 'IBO note (the customer does not see this)'], products: ['产品', 'Products'],
@@ -533,7 +533,7 @@ function renderReport(app) {
   html += `<h3>${t('s1')}</h3><ul>${(r.stories || []).map((s, i) => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) : '《' + esc(s.title) + '》'}</b> ${t('page').replace('{p}', s.page)}<br>${edField(`stories.${i}.why`, s.why)}${storyText(s.title)}</li>`).join('')}</ul>`;
   html += `<h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map((x, i) => `<li><b>${esc(x.area)}</b>${C()}${t('now')} ${edField(`lifestyle.${i}.now`, x.now)}<br>
     ${t('step')}${C()}${edField(`lifestyle.${i}.step`, x.step)}<br>${t('nextStep')}${C()}${edField(`lifestyle.${i}.next`, x.next)}</li>`).join('')}</ul>`;
-  html += `<h3>${t('s3')}</h3><p>${edField('environment', r.environment)}</p>`;
+  if (r.environment || editing) html += `<h3>${t('s3')}</h3><p>${edField('environment', r.environment)}</p>`;
   html += `<h3>${t('s4')}</h3><ul>${(r.community || []).map((x, i) => `<li><b>${esc(x.name)}</b>${C()}${edField(`community.${i}.why`, x.why)}</li>`).join('')}</ul>`;
   html += `<h3>${t('s5')}</h3><ul>${(r.nonmedical || []).map((x, i) => `<li><b>${esc(x.title)}</b>${C()}${edField(`nonmedical.${i}.how`, x.how)}</li>`).join('')}</ul>`;
   html += `<p>${edField('closing', r.closing)}</p>`;
@@ -584,7 +584,7 @@ function plainText() {
   if ((r.habits || []).length) { out.push(t('habitsH')); r.habits.forEach(a => out.push(`${a.group}${C()}${a.items.join(lang === 'zh' ? '、' : ', ')}`)); out.push(''); }
   out.push(t('s1')); (r.stories || []).forEach(s => out.push(`${lang === 'en' && s.titleEn ? s.titleEn : '《' + s.title + '》'} ${t('page').replace('{p}', s.page)}${lang === 'en' ? ': ' : '：'}${s.why}`)); out.push('');
   out.push(t('s2')); (r.lifestyle || []).forEach(x => out.push(`${x.area}${C()}${t('step')} ${x.step}${lang === 'zh' ? '；' : '; '}${t('nextStep')} ${x.next}`)); out.push('');
-  out.push(t('s3'), r.environment, '');
+  if (r.environment) out.push(t('s3'), r.environment, '');
   out.push(t('s4')); (r.community || []).forEach(x => out.push(`${x.name}${C()}${x.why}`)); out.push('');
   out.push(t('s5')); (r.nonmedical || []).forEach(x => out.push(`${x.title}${C()}${x.how}`)); out.push('', r.closing);
   if (cur.view) out.push('', viewLink());
