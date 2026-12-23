@@ -37,6 +37,7 @@ const qs = new URLSearchParams(location.search);
 let lang = /^zh/i.test(qs.get('lang') || '') ? 'zh' : 'en', D = null, err = '', STORIES = null;
 const T = { title: ['身体语言自检跟踪反馈表', 'Body Self-Check Follow-up Report'], count: ['症状合计', 'Symptoms in total'],
   top: ['最希望改善', 'Most want to improve'], causes: ['可能的原因', 'What may be behind it'],
+  areasH: ['你勾选的全部症状', 'Everything you ticked, by body area'], habitsH: ['你勾选的生活习惯', 'Habits you ticked'],
   s1: ['一、健康观念故事', '1. Health stories'], s2: ['二、生活习惯的梳理', '2. Your daily habits'], s3: ['三、生活和工作环境', '3. Life and work environment'],
   s4: ['四、推荐进入社群学习', '4. A group to keep you on track'], s5: ['五、非医疗的方法', '5. Non-medical methods'],
   page: ['《健康观念故事全集》第 {p} 页', 'Health Story Collection, page {p}'], step: ['这周先做', 'This week'], next: ['做到之后', 'Then'],
@@ -59,9 +60,11 @@ function draw() {
   if (!D) return;
   const r = D[lang] || D.zh;
   app.innerHTML = `<div class="card"><h2>${esc(D.name)}</h2><p class="meta">${D.date ? new Date(D.date).toLocaleDateString() : ''} · ${t('count')} ${D.count}</p>
-    ${r.doctor ? `<div class="note red">${esc(r.doctor)}</div>` : ''}${r.medNote ? `<div class="note amber">${esc(r.medNote)}</div>` : ''}
+    ${r.doctor ? `<div class="note red">${esc(r.doctor)}</div>` : ''}${r.checkup ? `<div class="note amber">${esc(r.checkup)}</div>` : ''}${r.medNote ? `<div class="note amber">${esc(r.medNote)}</div>` : ''}
     <p>${esc(r.opening)}</p>
     ${(r.causes || []).length ? `<h3>${t('causes')}</h3>` + r.causes.map(c => `<p><b>${esc(c.symptom)}</b>${C()}${esc(c.text)}</p>`).join('') : ''}
+    ${(r.areas || []).length ? `<h3>${t('areasH')}</h3>` + r.areas.map(a => `<p><b>${esc(a.group)}</b>${C()}${esc(a.items.join(lang === 'zh' ? '、' : ', '))}${a.text ? '<br>' + esc(a.text) : ''}</p>`).join('') : ''}
+    ${(r.habits || []).length ? `<h3>${t('habitsH')}</h3>` + r.habits.map(a => `<p><b>${esc(a.group)}</b>${C()}${esc(a.items.join(lang === 'zh' ? '、' : ', '))}</p>`).join('') : ''}
     <h3>${t('s1')}</h3><ul>${(r.stories || []).map(s => `<li><b>${lang === 'en' && s.titleEn ? esc(s.titleEn) : '《' + esc(s.title) + '》'}</b> <span class="meta">${t('page').replace('{p}', s.page)}</span><br>${esc(s.why)}${story(s.title)}</li>`).join('')}</ul>
     <h3>${t('s2')}</h3><ul>${(r.lifestyle || []).map(x => `<li><b>${esc(x.area)}</b>${C()}${esc(x.now)}<br>${t('step')}${C()}${esc(x.step)}<br>${t('next')}${C()}${esc(x.next)}</li>`).join('')}</ul>
     <h3>${t('s3')}</h3><p>${esc(r.environment)}</p>
