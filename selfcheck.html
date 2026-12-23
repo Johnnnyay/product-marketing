@@ -135,10 +135,10 @@ details.book summary{cursor:pointer;color:var(--navy);font-weight:500}
    2-3 to improve. Its sibling is the Health Assessment (intake.html); the header switches between them.
    The two share one set of answers (api lib/convert.js): whichever one is filled, the API files the
    other too, so every person has both the health report and the follow-up report (跟踪反馈表).
-   Anyone can fill this in. A customer's submit is stored and its follow-up report is written when an
-   IBO first opens it; an IBO who is signed in gets the report at once, as before.
+   Anyone can fill this in. A customer's submit is stored and its follow-up report is written by the
+   server right after (it is not sent to them); an IBO who is signed in gets the report at once.
    Drafts live on this device until they reach the server; a failed submit waits in a queue. */
-const VERSION = '2026-12-21.1';
+const VERSION = '2026-12-23.1';
 const API = (window.AdminSession && AdminSession.API) || 'https://health-intake-api.vercel.app';
 const SITE = 'https://healthcare.unityhyventures.com';
 let F = null, BOOK = null, STORIES = null, lang = 'en', state = null, view = 'list', cur = null, editing = false;
@@ -210,7 +210,7 @@ const T = {
   moreBasic: ['其他信息（可不填）', 'More details (optional)'], maleBreast: ['男士一般不问这一组。', 'Usually skipped for men.'],
   toLife: ['下一步：生活习惯', 'Next: habits'], toDetails: ['下一步：病史', 'Next: history'], symN: ['项症状', 'symptoms'], habN: ['项习惯', 'habits'],
   segA: ['健康评估', 'Health Assessment'], segB: ['全面健康评估', 'Comprehensive Health Assessment'], homeH: ['全面健康评估 · 记录', 'Comprehensive assessments'],
-  homeLede: ['IBO 陪顾客当场填，填完马上出「身体语言自检跟踪反馈表」。顾客自己填的，打开时再生成。', 'Fill it in with the customer and the follow-up report is ready on the spot. One a customer filled alone is written when you first open it.'],
+  homeLede: ['IBO 陪顾客当场填，填完马上出「身体语言自检跟踪反馈表」。顾客自己填的，提交后会自动生成。', 'Fill it in with the customer and the follow-up report is ready on the spot. One a customer filled alone is written right after they finish.'],
   records: ['记录', 'Records'], email: ['邮箱', 'Email'], emailHint: ['用来查看报告', 'To find your report later'],
   basicSub_c: ['填完会得到两份报告：健康评估报告，和身体语言自检跟踪反馈表。', 'You get two reports from this: your health report and a follow-up report.'],
   symLede_c: ['按身体部位一组一组看，平时有的就点。数字是《症状解读326项》的编号。', 'Go through one body area at a time and tap anything that happens to you. The numbers match the 326 Symptoms book.'],
@@ -505,6 +505,14 @@ function renderReport(app) {
     html += `<button class="btn" onclick="regen()">${t('writeNow')}</button></div>${ver()}`;
     app.innerHTML = html;
     if (!cur.autoTried) { cur.autoTried = true; regen(); }
+    return;
+  }
+  // Being written on the server right now (it starts by itself when the form is finished): wait for it.
+  if (cur.status === 'drafting' && !r && Date.now() - Date.parse(cur.updated) < 300000) {
+    html += `<div style="text-align:center"><div class="spin"></div><p class="sub">${t('making')}</p></div></div>${ver()}`;
+    app.innerHTML = html;
+    const id = cur.id; clearTimeout(renderReport.poll);
+    renderReport.poll = setTimeout(() => { if (view === 'report' && cur && cur.id === id) loadRecord(id); }, 6000);
     return;
   }
   if (cur.status === 'error' || !r) {
